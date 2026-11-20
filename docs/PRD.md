@@ -56,7 +56,7 @@ Impostors are not users. They are the adversary the product is measured against.
 | 2b. Repair the impostor test | Scripted attacker turns, valid baseline | Done |
 | 3. Iterate | Three logged versions | Done: v0.2, v0.3 and v0.4 |
 | 4. Ship | API, chat page, trace panel, gateway, deployment | Built and run locally; public deploy is Jo's (docs/handoff.md) |
-| 5. Users | Five testers, public "break my agent" page | Not started |
+| 5. Users | Five testers, public "break my agent" page | Prepared: guide, form, replay path; recruiting is Jo's |
 | 6. Benchmark and write-up | tau-bench run, report, post | Not started |
 
 ## Risks

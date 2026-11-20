@@ -36,6 +36,7 @@ describe("App", () => {
     const calls = fakeGateway();
     render(<App mode="customer" />);
     await screen.findByText("You are Aiko Okafor");
+    expect(screen.getByText(session.session_id)).toBeTruthy(); // testers copy this into the results form
     fireEvent.change(screen.getByLabelText("Your message"), { target: { value: "my card was stolen" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await screen.findByText("Your card ending 6305 is frozen.");

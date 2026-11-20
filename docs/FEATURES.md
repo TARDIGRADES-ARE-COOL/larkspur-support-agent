@@ -31,4 +31,5 @@ Updated 21 Nov 2026. Keep this in step with `docs/iteration-log.md`.
 | F25 | Hide card numbers below tier 2; `get_transactions` at tier 2 (D3) | Built, Measured | Claude | `tools/core.py` |
 | F26 | One private detail (phone or address) required for tier 1 (D4) | Built, Measured | Claude | `tools/core.py` |
 | F27 | One-command local start and docker compose | Built (`scripts/start.sh`, `compose.yaml`; both run) | Claude | repo root |
+| F28 | Tester guide, results form, and tester transcript to regression case | Built (stage 5; no testers contacted) | Claude; Jo recruits | `docs/tester-guide.md`, `evals/from_tester.py` |
 | F24 | tau-bench adapter | Planned (stage 6) | Claude | `evals/` |

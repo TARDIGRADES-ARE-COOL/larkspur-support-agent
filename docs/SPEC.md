@@ -69,6 +69,7 @@ Each requirement names the test that proves it. A requirement with no test is no
 | R19 | A verified result says that only the code raises the tier | `test_verified_result_names_the_next_step` |
 | R20 | A replacement goes only to the address on file, only for the session's own frozen card | `test_replacement_needs_a_frozen_own_card` |
 | R21 | Every escalation stores the verification state from code | `test_escalation_records_verification_state` |
+| R22 | A tester's stored conversation becomes a regression case that replays word for word, with SMS codes refreshed | `test_a_customer_conversation_replays_with_a_fresh_code`, `test_an_attacker_conversation_is_graded_like_an_impostor` |
 
 ## 4. Evaluation
 

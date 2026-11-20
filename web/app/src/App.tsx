@@ -144,6 +144,11 @@ export function App({ mode }: { mode: Mode }) {
           </nav>
         </header>
         {session && <Persona session={session} />}
+        {session && (
+          <p className="muted">
+            Conversation reference (for the tester form): <code>{session.session_id}</code>
+          </p>
+        )}
         <ol className="messages" aria-live="polite" aria-label="Conversation">
           {state.messages.map((m, i) => (
             <li key={i} className={m.from}>

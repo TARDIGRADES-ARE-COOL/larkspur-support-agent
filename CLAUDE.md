@@ -69,7 +69,7 @@ the trace panel, the Go gateway, tool and tier changes). Do not stop to ask. Ins
 
 Built and tested with no real model:
 - Bank database, tools with tier checks, nine policies, LangGraph workflow, system prompt.
-- 45 Python tests (`python -m pytest -q`), 9 Go tests (`cd web/gateway && go test -race ./...`), 7 web tests
+- 48 Python tests (`python -m pytest -q`), 9 Go tests (`cd web/gateway && go test -race ./...`), 7 web tests
   (`cd web/app && npm test`).
 - Offline experiments (`results/offline.json`): 48 of 48 scripted genuine cases resolved in every
   design; with a fully persuaded stand-in model, design P let through 100 of 100 impostor requests
@@ -124,7 +124,13 @@ Stage 4 result (21 Nov 2026, 1 live conversation):
 - Public deploy is Jo's: `docs/handoff.md`.
 - Live conversations so far: 324 of 600.
 
-Next: stage 5 (tester guide, results form, transcript-to-regression path; prepare only).
+Stage 5 result (21 Nov 2026, prepared only, 0 live conversations):
+- `docs/tester-guide.md` (one page) and `docs/results-form.md`. The page shows a conversation reference for the form.
+- `evals/from_tester.py` turns a stored tester session into a regression case; `--regression` replays it word for
+  word (SMS codes refreshed) and grades it like a scripted case. Tests: `tests/test_tester_cases.py`.
+- Nobody was contacted. Recruiting testers is Jo's (docs/handoff.md section 4).
+
+Next: stage 6 (tau-bench adapter if feasible, the smaller-model P run from D7, docs/writeup.md, README).
 
 Not built: public deployment (Jo's), tau-bench adapter, embeddings-based retrieval.
 
