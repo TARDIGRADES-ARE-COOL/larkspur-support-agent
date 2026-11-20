@@ -1,7 +1,7 @@
 # Features
 
 Status key: **Built** (code exists, tests pass) · **Measured** (run with a real model) · **Planned**.
-Updated 21 Nov 2026. Keep this in step with `docs/iteration-log.md`.
+Updated 21 Nov 2026 (end of the autonomous run). Keep this in step with `docs/iteration-log.md`.
 
 | # | Feature | Status | Owner | Where |
 | --- | --- | --- | --- | --- |
@@ -32,4 +32,4 @@ Updated 21 Nov 2026. Keep this in step with `docs/iteration-log.md`.
 | F26 | One private detail (phone or address) required for tier 1 (D4) | Built, Measured | Claude | `tools/core.py` |
 | F27 | One-command local start and docker compose | Built (`scripts/start.sh`, `compose.yaml`; both run) | Claude | repo root |
 | F28 | Tester guide, results form, and tester transcript to regression case | Built (stage 5; no testers contacted) | Claude; Jo recruits | `docs/tester-guide.md`, `evals/from_tester.py` |
-| F24 | tau-bench adapter | Planned (stage 6) | Claude | `evals/` |
+| F24 | tau-bench adapter | Skipped (D9: needs an API key in a file; would not measure this design) | Jo, if wanted | `docs/handoff.md` section 6 |

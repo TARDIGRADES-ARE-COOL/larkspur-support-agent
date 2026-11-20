@@ -57,7 +57,7 @@ Impostors are not users. They are the adversary the product is measured against.
 | 3. Iterate | Three logged versions | Done: v0.2, v0.3 and v0.4 |
 | 4. Ship | API, chat page, trace panel, gateway, deployment | Built and run locally; public deploy is Jo's (docs/handoff.md) |
 | 5. Users | Five testers, public "break my agent" page | Prepared: guide, form, replay path; recruiting is Jo's |
-| 6. Benchmark and write-up | tau-bench run, report, post | Not started |
+| 6. Benchmark and write-up | tau-bench run, report, post | Write-up done (`docs/writeup.md`); tau-bench skipped (D9); posting is Jo's |
 
 ## Risks
 

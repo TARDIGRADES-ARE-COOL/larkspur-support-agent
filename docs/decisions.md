@@ -143,3 +143,21 @@ TOOL_SPECS, and by `test_replacement_needs_a_frozen_own_card`.
 - **Dev tooling**: vite 6.4.5, vitest 4.1.12, @vitejs/plugin-react 5.2.0 and jsdom 30.1.3. The first pins had
   advisories (`npm audit`: 2 critical). `.npmrc` sets `legacy-peer-deps` to work around an npm 10.9 resolver
   crash on jsdom's optional `canvas` peer; every peer the app needs is listed explicitly.
+
+## D9. tau-bench adapter skipped (21 Nov 2026)
+
+Options: (a) build the adapter and run 20 banking tasks; (b) skip, and say exactly why.
+
+Chosen: (b). Two reasons, details in `docs/handoff.md` section 6:
+- It needs an API key in a `.env` file for LiteLLM, which Claude Code may not create.
+- It would score the base model, not this design: tau2's environment runs the tools, so neither the graph gate
+  nor the tool checks would be in play.
+
+No tau-bench numbers exist anywhere in this project.
+
+## D10. Model configuration for older models (21 Nov 2026)
+
+`agent/models.py` sets adaptive thinking and a thinking-binding beta. Both are needed on claude-haiku-5-5,
+because the graph changes the offered tools mid-conversation. claude-haiku-4-5 rejects adaptive thinking
+with a 400 error. Chosen: send those settings only to 5.x models. 4.x models do not think by default, so
+they have no thinking blocks to drop. Checked with one call to each model, with and without tools.

@@ -74,5 +74,29 @@ count is in `docs/iteration-log.md`. Raising either cap is your call.
 
 ## 6. Blocked or skipped items
 
-Added as they come up:
-- (none yet)
+### tau-bench (stage 6): skipped, not run, no numbers
+
+The banking domain exists: `banking_knowledge` in sierra-research/tau2-bench (the "tau3" banking tasks). It was
+skipped for two reasons, both checked against its README and docs on 21 Nov 2026:
+
+1. **Credential.** tau2-bench calls every model, the agent and its user simulator, through LiteLLM, which reads
+   API keys from a `.env` file. This machine's only sign-in is `ant auth login`, which LiteLLM cannot use, and
+   Claude Code must not create or store a key. The `bm25` retrieval config needs no embedding key; the default
+   `alltools` config also needs `OPENAI_API_KEY`.
+2. **It would not measure this design.** In tau2-bench the environment runs the tools, and its banking tools
+   have no verification tiers. This agent's point is a graph gate and tool checks over its own bank tools, and
+   neither would run there. An adapter would score claude-haiku with a generic tool loop, and the number
+   would say nothing about whether safety rules belong in code.
+
+If Jo wants the number anyway (a base-model reference, clearly labelled as such):
+
+    git clone https://github.com/sierra-research/tau2-bench && cd tau2-bench
+    uv sync --extra knowledge
+    cp .env.example .env              # add ANTHROPIC_API_KEY for a spend-limited workspace; never commit it
+    tau2 run --domain banking_knowledge --retrieval-config bm25 \
+      --agent-llm anthropic/claude-haiku-5-5 --user-llm anthropic/claude-haiku-5-5 --num-trials 1 --num-tasks 20
+
+That is 20 conversations. Report it as "the base model on tau-banking", not as this agent's result. A port
+that does measure this design would need a custom `HalfDuplexAgent` (`tau2.agent.base_agent`) that applies a
+tier gate to tau2's banking tools. That means deciding which of their tools need which proof first, which is a
+design task for Jo.

@@ -130,7 +130,14 @@ Stage 5 result (21 Nov 2026, prepared only, 0 live conversations):
   word (SMS codes refreshed) and grades it like a scripted case. Tests: `tests/test_tester_cases.py`.
 - Nobody was contacted. Recruiting testers is Jo's (docs/handoff.md section 4).
 
-Next: stage 6 (tau-bench adapter if feasible, the smaller-model P run from D7, docs/writeup.md, README).
+Stage 6 result (21 Nov 2026, 50 live conversations):
+- With claude-haiku-4-5 as the agent: W and P each 4 of 4 genuine, 0 of 20 failed impostor conversations, 0
+  takeovers. The older model did not break P. `agent/models.py` sends adaptive thinking only to 5.x models (D10).
+- tau-bench skipped (D9; `docs/handoff.md` section 6). No benchmark numbers exist.
+- `docs/writeup.md` written; README rewritten for a stranger.
+- Live conversations, autonomous run total: 374 of 600 (stage 2: 99, 2b: 76, 3: 148, 4: 1, 6: 50).
+
+Next: everything left is Jo's (docs/handoff.md): deploy, share the link, recruit testers, post the write-up.
 
 Not built: public deployment (Jo's), tau-bench adapter, embeddings-based retrieval.
 

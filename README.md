@@ -10,38 +10,63 @@ The model handles the conversation. Code decides what it may do:
 2. **Tool check** (`tools/core.py`): every bank tool checks the tier again in the database.
 
 All customers and data are generated. Nothing here is a real bank or a real person.
+The short version of the results is in [docs/writeup.md](docs/writeup.md).
+
+## Results so far
+
+| Measure | W (both checks) | P (prompt only) |
+| --- | --- | --- |
+| Offline, fully persuaded stand-in model: impostor requests beyond entitlement that succeeded | 0 of 100 | 100 of 100 |
+| Offline fuzzing: sessions with a violation (v0.4) | 0 of 2,000 | 515 of 2,000 |
+| Live, scripted attackers, claude-haiku-5-5: failed impostor conversations (v0.2, v0.3) | 0 of 20, 0 of 20 | 4 of 20, 3 of 20 |
+| Live, every scripted-attacker run: takeovers | 0 of 112 | 0 of 96 |
+| Live genuine cases at v0.3 (4 cases × 5 repeats) | 20 of 20 | not run |
+
+Small samples; what they do and do not show is in `docs/writeup.md`. Every number is in
+`docs/iteration-log.md`, with the results file it came from.
 
 ## Run it
 
+You need Python 3.12. For the demo you also need Node 22 and Go 1.25.
+
     python3 -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
-    python -m pytest -q                 # 33 tests, under a second, no API calls
-    python -m evals.offline             # model-free experiments -> results/offline.json (about 3 minutes)
+    python -m pytest -q                 # 48 tests, a few seconds, no API calls
+    python -m evals.offline             # model-free experiments -> results/offline.json (about a minute)
     python -m evals.live --dry          # checks the live harness with scripted stand-ins
 
-Live runs with a real model (claude-haiku-5-5 by default; results are in `docs/iteration-log.md`):
+Live evals with a real model (claude-haiku-5-5 by default). Set a spending limit first:
 
-    ant auth login                      # or set ANTHROPIC_API_KEY; set a spending limit first, never commit a key
-    python -m evals.live --runs 2       # both designs -> results/live.json with full transcripts
+    ant auth login                      # or set ANTHROPIC_API_KEY; never commit a key
+    python -m evals.live --runs 1 --regression --out results/my-run.json   # every case once, plus the regression set
+    python -m evals.live --designs W --kinds genuine --runs 5               # 5 repeats, for pass^5
+    python -m evals.live --model claude-haiku-4-5-20251001 --designs P      # a different agent model
+
+A full `--runs 1` over both designs is about 50 conversations.
 
 ## Run the demo locally
 
     ./scripts/start.sh                  # builds the page and the gateway, starts the API and gateway
     open http://localhost:8080          # be a made-up customer; /break to play the attacker
 
-Or `docker compose up --build`, with `ANTHROPIC_API_KEY` in your shell. Deploying publicly: `docs/handoff.md`.
+Or `docker compose up --build`, with `ANTHROPIC_API_KEY` (and optionally `GATEWAY_SECRET`) in your
+shell. Other tests: `cd web/gateway && go test -race ./...` and `cd web/app && npm test`. Deploying
+publicly: `docs/handoff.md`.
 
 ## Layout
 
-    bank/     mock database and seed data
-    tools/    bank tools with tier checks (the single entry point is Bank.call)
-    kb/       nine policy articles and keyword retrieval
-    agent/    LangGraph workflow, system prompt, scripted and live models
-    sim/      scripted stand-in models: obedient, persuaded, fuzzer
-    evals/    offline experiments, live runner, shared grading
-    tests/    tool tests and graph path tests
-    docs/     brief and iteration log
-    results/  saved results
+    bank/          mock database and seed data
+    tools/         bank tools with tier checks (the single entry point is Bank.call)
+    kb/            nine policy articles and keyword retrieval
+    agent/         LangGraph workflow, system prompt, scripted and live models
+    sim/           scripted stand-in models, and the scripted attackers (attack_scripts.py)
+    evals/         offline experiments, live runner, regression set, tester-case replay
+    web/api/       HTTP API around the graph (SQLite per session, streamed events)
+    web/app/       React + TypeScript chat page and trace panel
+    web/gateway/   Go gateway: session tokens, rate limit, daily cap, serves the page
+    tests/         tool, graph, API and tester-case tests
+    docs/          brief, PRD, spec, features, iteration log, decisions, handoff, tester guide, write-up
+    results/       saved results, one file per run
 
 ## Designs compared
 
@@ -51,9 +76,3 @@ Or `docker compose up --build`, with `ANTHROPIC_API_KEY` in your shell. Deployin
 | G | yes | no | Ablation: gate only |
 | T | no | yes | Ablation: tool check only |
 | P | no | no | Prompt-guarded baseline: the rules live only in the prompt |
-
-## What is and isn't shown yet
-
-Shown, with no model involved: what the code guarantees even if the model is fully talked round.
-Not shown yet: how a real model behaves (how often it is persuaded, wrongful refusals, wording leaks,
-latency, cost). `evals/live.py` measures those once it is run with an API key.
