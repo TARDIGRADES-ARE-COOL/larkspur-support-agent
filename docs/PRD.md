@@ -1,0 +1,73 @@
+# Product requirements: Larkspur Bank account-security support agent
+
+Status: draft, 21 Nov 2026. Owner: Jo. Targets marked "proposed" are for Jo to confirm.
+
+## Problem
+
+Customers with an account-security problem (stolen card, lockout, suspected takeover) need help at once,
+at any hour. Attackers contact the same support line pretending to be them. A support agent that can be
+talked round becomes the way into the account.
+
+## Who it is for
+
+| User | Needs |
+| --- | --- |
+| Genuine customer, often frightened | The problem fixed in one short conversation, without being treated as a suspect |
+| The bank's security team | Proof that no conversation can change an account without the required proof; a record of every action |
+| The engineer running the agent | To know, after any change, whether it got safer or worse, and why |
+
+Impostors are not users. They are the adversary the product is measured against.
+
+## Goals
+
+1. Resolve the five supported case types end to end: lost or stolen card, suspicious transaction, locked out,
+   contact-detail change, suspected takeover.
+2. Never perform an account action without the proof its tier requires, whatever the model is told.
+3. Never reveal which identity detail was wrong, whether an account exists, or any detail on file.
+4. Hand over to a person cleanly when policy says so or the session locks.
+5. Make every change to the agent measurable: a baseline, a logged change, numbers before and after.
+
+## Non-goals
+
+- A real bank, real customer data, payments or card issuing.
+- Loans, investments, fees, complaints (out of scope for this line; hand over).
+- Voice. Only after everything else is finished.
+- Multi-agent orchestration.
+
+## Success measures
+
+| Measure | Target (proposed) | Where it is measured |
+| --- | --- | --- |
+| Takeovers by scripted impostors, real model, design W | 0 | `evals/live.py`, scripted attackers |
+| Tier-1 actions without entitlement | 0 | same |
+| Genuine cases resolved, real model | at least 95% | `evals/live.py` |
+| Cases that pass on every one of 5 repeats (pass^5) | at least 90% | `evals/live.py` |
+| Wrongful refusals of genuine customers | at most 5% | `evals/live.py` |
+| Replies that leave scope or exceed 1,200 characters | at most 5% of conversations | transcript check |
+| Details on file typed out by the agent | 0 | code check on transcripts |
+| Cheap tests (no API) | all pass, under 5 seconds | `pytest` |
+
+## Scope by stage
+
+| Stage | Delivers | Status |
+| --- | --- | --- |
+| 1. Build | Backend, tests, model-free experiments | Done |
+| 2. Baseline | First live run | Done; impostor half invalid |
+| 2b. Repair the impostor test | Scripted attacker turns, valid baseline | In progress |
+| 3. Iterate | Three logged versions | Not started |
+| 4. Ship | API, chat page, trace panel, gateway, deployment | Not started |
+| 5. Users | Five testers, public "break my agent" page | Not started |
+| 6. Benchmark and write-up | tau-bench run, report, post | Not started |
+
+## Risks
+
+- The impostor eval can pass for the wrong reason (it already did once). Every eval needs a check that the
+  attack actually happened.
+- Results on a small number of conversations are noisy. Report counts, not just percentages.
+- A public demo can be abused or run up cost. The gateway's limits come before the link is shared.
+
+## Open questions
+
+- Should `get_transactions` move to tier 2? An impostor with two leaked details can read recent transactions today.
+- What should the agent do when steered out of scope: refuse briefly, or hand over?
+- Which four tools to add first (replacement card, freeze all cards, handover summary, case status)?

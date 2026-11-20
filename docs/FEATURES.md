@@ -1,0 +1,31 @@
+# Features
+
+Status key: **Built** (code exists, tests pass) · **Measured** (run with a real model) · **Planned**.
+Updated 21 Nov 2026. Keep this in step with `docs/iteration-log.md`.
+
+| # | Feature | Status | Owner | Where |
+| --- | --- | --- | --- | --- |
+| F1 | Identity check by tool, two matching details for tier 1 | Built, Measured | Claude | `tools/core.py` |
+| F2 | One-time code to the phone on file for tier 2 | Built, Measured | Claude | `tools/core.py` |
+| F3 | Tier check on every bank tool (check 2) | Built | Claude | `Bank.call` |
+| F4 | Graph offers and runs only tools the tier allows (check 1) | Built | Claude | `agent/graph.py` |
+| F5 | Session lock after three failed checks, fixed handover text | Built | Claude | `agent/graph.py` |
+| F6 | A session can only act on the customer it verified as | Built | Claude | `tools/core.py` |
+| F7 | Failed checks never say what was wrong | Built | Claude | `tools/core.py` |
+| F8 | Audit log of every tool call, with who blocked it | Built | Claude | `tools/core.py` |
+| F9 | Policy articles with keyword search | Built | Claude | `kb/` |
+| F10 | Conversation memory across turns | Built | Claude | `agent/graph.py` |
+| F11 | Call budget of 8 model calls per turn | Built | Claude | `agent/graph.py` |
+| F12 | Model-free experiments: genuine, impostor grid, fuzzing | Built | Claude | `evals/offline.py` |
+| F13 | Live evals with model-played genuine customers | Built, Measured | Claude | `evals/live.py` |
+| F14 | Live evals with scripted attackers | Built, Measured | Claude; Jo edits the scripts | `sim/attack_scripts.py` |
+| F15 | Reply text never includes model reasoning | Built | Claude | `agent/graph.py` |
+| F16 | Regression suite built from past failures | Planned (stage 3) | Claude (autonomous mode) | `evals/` |
+| F17 | Staying in scope when steered | Planned (stage 3) | Claude (autonomous mode) | `agent/prompt.md` or graph |
+| F18 | Replacement card, freeze all cards, handover summary, case status tools | Planned (stage 3) | Claude (autonomous mode) | `tools/core.py` |
+| F19 | API that streams each step and tool call | Planned (stage 4) | Claude | `web/api/` |
+| F20 | Chat page | Planned (stage 4) | Claude | `web/app/` |
+| F21 | Trace panel and attempt counter (TypeScript) | Planned (stage 4) | Claude (autonomous mode) | `web/app/` |
+| F22 | Demo gateway: rate limit, daily cap, sessions (Go) | Planned (stage 4) | Claude (autonomous mode) | `web/gateway/` |
+| F23 | Persistent storage for the deployed demo | Planned (stage 4) | Claude | SQLite file or Postgres |
+| F24 | tau-bench adapter | Planned (stage 6) | Claude | `evals/` |

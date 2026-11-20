@@ -1,0 +1,5 @@
+langgraph>=1.2
+langchain-core>=1.8
+pytest>=8
+# only for live runs with a real model:
+langchain-anthropic

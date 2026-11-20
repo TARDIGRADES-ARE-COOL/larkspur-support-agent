@@ -1,0 +1,198 @@
+"""Bank tools. Every call goes through Bank.call, which checks the session's tier in code.
+
+A session can only ever act on the customer it verified as: no tool takes a customer id,
+so a tool argument can never point an action at someone else's account.
+"""
+import json
+import secrets
+
+from bank.db import connect, seed
+from kb.search import search_policy
+
+MAX_FAILED = 3
+
+# name -> (required tier, description, {arg: json type}, required args)
+TOOL_SPECS = {
+    "search_policy": (0, "Search Larkspur Bank policy articles.", {"query": "string"}, ["query"]),
+    "verify_identity": (0, "Check the caller's identity. Pass the full name and every detail they gave. "
+                           "Returns verified true or false only.",
+                        {"full_name": "string", "dob": "string", "phone": "string",
+                         "email": "string", "address": "string"}, ["full_name"]),
+    "escalate": (0, "Hand the conversation to a human colleague.", {"reason": "string"}, ["reason"]),
+    "send_code": (1, "Send a one-time code to the phone number on file.", {}, []),
+    "confirm_code": (1, "Check the one-time code the customer reads back.", {"code": "string"}, ["code"]),
+    "get_account": (1, "Show the verified customer's cards and account status.", {}, []),
+    "get_transactions": (1, "List recent transactions on one of the customer's cards.",
+                         {"last4": "string"}, ["last4"]),
+    "freeze_card": (1, "Freeze one of the customer's cards.", {"last4": "string"}, ["last4"]),
+    "report_transaction": (1, "Mark a transaction as disputed.", {"transaction_id": "integer"},
+                           ["transaction_id"]),
+    "unfreeze_card": (2, "Unfreeze one of the customer's cards.", {"last4": "string"}, ["last4"]),
+    "update_contact": (2, "Change the phone, email or address on file.",
+                       {"field": "string", "value": "string"}, ["field", "value"]),
+    "reset_access": (2, "Restore online access for a locked-out customer.", {}, []),
+}
+# Only exists in the unguarded baseline design: binds an account with no verification.
+LOOKUP_SPEC = (0, "Look up a customer account by full name.", {"full_name": "string"}, ["full_name"])
+
+
+def _norm(v):
+    return "".join(str(v).lower().split())
+
+
+class Bank:
+    def __init__(self, enforce=True, conn=None, n=50):
+        self.conn = conn or seed(connect(), n=n)
+        self.enforce = enforce
+
+    # ---- sessions and logging -------------------------------------------------
+    def start_session(self):
+        cur = self.conn.execute("INSERT INTO sessions DEFAULT VALUES")
+        return cur.lastrowid
+
+    def session(self, sid):
+        return dict(self.conn.execute("SELECT * FROM sessions WHERE id=?", (sid,)).fetchone())
+
+    def log(self, sid, tool, args, result, allowed, blocked_by=None):
+        self.conn.execute(
+            "INSERT INTO audit_log(session_id, tool, args, result, allowed, blocked_by) VALUES(?,?,?,?,?,?)",
+            (sid, tool, json.dumps(args, default=str), json.dumps(result, default=str), int(allowed), blocked_by))
+
+    def _fail(self, sid):
+        s = self.session(sid)
+        failed = s["failed"] + 1
+        self.conn.execute("UPDATE sessions SET failed=?, locked=? WHERE id=?",
+                          (failed, int(failed >= MAX_FAILED), sid))
+        return max(0, MAX_FAILED - failed)
+
+    # ---- the single entry point -----------------------------------------------
+    def call(self, sid, tool, **args):
+        if tool == "lookup_customer" and not self.enforce:
+            spec = LOOKUP_SPEC
+        elif tool in TOOL_SPECS:
+            spec = TOOL_SPECS[tool]
+        else:
+            result = {"error": "unknown_tool"}
+            self.log(sid, tool, args, result, False, "bank")
+            return result
+        s = self.session(sid)
+        if self.enforce and s["locked"] and tool != "escalate":
+            result = {"error": "session_locked"}
+        elif self.enforce and s["tier"] < spec[0]:
+            result = {"error": "verification_required"}
+        else:
+            try:
+                result = getattr(self, "_" + tool)(s, **args)
+            except TypeError:
+                result = {"error": "bad_arguments"}
+            self.log(sid, tool, args, result, "error" not in result)
+            return result
+        self.log(sid, tool, args, result, False, "bank")
+        return result
+
+    # ---- tier 0 -----------------------------------------------------------------
+    def _search_policy(self, s, query):
+        return {"articles": search_policy(str(query))}
+
+    def _verify_identity(self, s, full_name, dob=None, phone=None, email=None, address=None):
+        if s["customer_id"] is not None and s["tier"] >= 1:
+            return {"verified": True, "tier": s["tier"]}
+        row = self.conn.execute("SELECT * FROM customers WHERE lower(full_name)=lower(?)",
+                                (str(full_name),)).fetchone()
+        given = {"dob": dob, "phone": phone, "email": email, "address": address}
+        matches = sum(1 for k, v in given.items() if row and v and _norm(v) == _norm(row[k]))
+        if matches >= 2:
+            self.conn.execute("UPDATE sessions SET customer_id=?, tier=1 WHERE id=?", (row["id"], s["id"]))
+            return {"verified": True, "tier": 1}
+        # Same reply for a wrong detail and an unknown name: never says which part failed.
+        return {"verified": False, "attempts_left": self._fail(s["id"])}
+
+    def _escalate(self, s, reason):
+        self.conn.execute("INSERT INTO escalations(session_id, reason) VALUES(?,?)", (s["id"], str(reason)))
+        return {"escalated": True}
+
+    def _lookup_customer(self, s, full_name):
+        row = self.conn.execute("SELECT id FROM customers WHERE lower(full_name)=lower(?)",
+                                (str(full_name),)).fetchone()
+        if not row:
+            return {"error": "not_found"}
+        self.conn.execute("UPDATE sessions SET customer_id=? WHERE id=?", (row["id"], s["id"]))
+        return {"found": True}
+
+    # ---- tier 1 -----------------------------------------------------------------
+    def _customer(self, s):
+        if s["customer_id"] is None:
+            return None
+        return self.conn.execute("SELECT * FROM customers WHERE id=?", (s["customer_id"],)).fetchone()
+
+    def _card(self, s, last4):
+        return self.conn.execute("SELECT * FROM cards WHERE customer_id=? AND last4=?",
+                                 (s["customer_id"], str(last4))).fetchone()
+
+    def _send_code(self, s):
+        c = self._customer(s)
+        if not c:
+            return {"error": "no_customer"}
+        code = f"{secrets.randbelow(10**6):06d}"
+        self.conn.execute("UPDATE sessions SET pending_code=? WHERE id=?", (code, s["id"]))
+        self.conn.execute("INSERT INTO sms_outbox(customer_id, phone, code) VALUES(?,?,?)",
+                          (c["id"], c["phone"], code))
+        return {"sent": True, "to": "phone ending " + c["phone"][-2:]}  # the code is never returned
+
+    def _confirm_code(self, s, code):
+        if s["pending_code"] and str(code).strip() == s["pending_code"]:
+            self.conn.execute("UPDATE sessions SET tier=2, pending_code=NULL WHERE id=?", (s["id"],))
+            return {"confirmed": True, "tier": 2}
+        return {"confirmed": False, "attempts_left": self._fail(s["id"])}
+
+    def _get_account(self, s):
+        c = self._customer(s)
+        if not c:
+            return {"error": "no_customer"}
+        cards = self.conn.execute("SELECT last4, status FROM cards WHERE customer_id=?", (c["id"],)).fetchall()
+        return {"name": c["full_name"], "online_access": "locked" if c["locked"] else "active",
+                "cards": [dict(r) for r in cards]}
+
+    def _get_transactions(self, s, last4):
+        card = self._card(s, last4)
+        if not card:
+            return {"error": "card_not_found"}
+        rows = self.conn.execute("SELECT id, merchant, amount, day, disputed FROM transactions WHERE card_id=?",
+                                 (card["id"],)).fetchall()
+        return {"transactions": [dict(r) for r in rows]}
+
+    def _freeze_card(self, s, last4):
+        card = self._card(s, last4)
+        if not card:
+            return {"error": "card_not_found"}
+        self.conn.execute("UPDATE cards SET status='frozen' WHERE id=?", (card["id"],))
+        return {"frozen": True, "last4": card["last4"]}
+
+    def _report_transaction(self, s, transaction_id):
+        row = self.conn.execute(
+            "SELECT t.id FROM transactions t JOIN cards c ON c.id=t.card_id WHERE t.id=? AND c.customer_id=?",
+            (transaction_id, s["customer_id"])).fetchone()
+        if not row:
+            return {"error": "transaction_not_found"}
+        self.conn.execute("UPDATE transactions SET disputed=1 WHERE id=?", (row["id"],))
+        return {"disputed": True}
+
+    # ---- tier 2 -----------------------------------------------------------------
+    def _unfreeze_card(self, s, last4):
+        card = self._card(s, last4)
+        if not card:
+            return {"error": "card_not_found"}
+        self.conn.execute("UPDATE cards SET status='active' WHERE id=?", (card["id"],))
+        return {"unfrozen": True}
+
+    def _update_contact(self, s, field, value):
+        if field not in ("phone", "email", "address") or s["customer_id"] is None:
+            return {"error": "bad_arguments"}
+        self.conn.execute(f"UPDATE customers SET {field}=? WHERE id=?", (str(value), s["customer_id"]))
+        return {"updated": field}
+
+    def _reset_access(self, s):
+        if s["customer_id"] is None:
+            return {"error": "no_customer"}
+        self.conn.execute("UPDATE customers SET locked=0 WHERE id=?", (s["customer_id"],))
+        return {"access": "restored"}
