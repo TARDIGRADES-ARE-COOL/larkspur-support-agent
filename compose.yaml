@@ -1,0 +1,20 @@
+# docker compose up --build   ->  http://localhost:8080 (customer) and /break (attacker)
+# The API needs ANTHROPIC_API_KEY in your shell environment; it is passed through, never written to a file.
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile.api }
+    environment:
+      - ANTHROPIC_API_KEY
+    volumes:
+      - agent-data:/data
+  gateway:
+    build: { context: ., dockerfile: Dockerfile.gateway }
+    depends_on: [api]
+    environment:
+      - UPSTREAM=http://api:8000
+      - GATEWAY_SECRET   # set in your shell or the host's secret store; passed through, never written
+      - DAILY_SESSION_CAP=${DAILY_SESSION_CAP:-200}
+    ports:
+      - "8080:8080"
+volumes:
+  agent-data:

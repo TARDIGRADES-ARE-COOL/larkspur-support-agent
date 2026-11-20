@@ -1,0 +1,16 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY agent agent
+COPY bank bank
+COPY evals evals
+COPY kb kb
+COPY sim sim
+COPY tools tools
+COPY web/__init__.py web/__init__.py
+COPY web/api web/api
+ENV DATA_DIR=/data PORT=8000 PYTHONUNBUFFERED=1
+VOLUME /data
+EXPOSE 8000
+CMD ["python", "-m", "web.api.server"]

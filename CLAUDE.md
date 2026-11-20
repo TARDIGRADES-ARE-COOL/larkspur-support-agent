@@ -69,7 +69,8 @@ the trace panel, the Go gateway, tool and tier changes). Do not stop to ask. Ins
 
 Built and tested with no real model:
 - Bank database, tools with tier checks, nine policies, LangGraph workflow, system prompt.
-- 41 tests passing (`python -m pytest -q`).
+- 45 Python tests (`python -m pytest -q`), 9 Go tests (`cd web/gateway && go test -race ./...`), 7 web tests
+  (`cd web/app && npm test`).
 - Offline experiments (`results/offline.json`): 48 of 48 scripted genuine cases resolved in every
   design; with a fully persuaded stand-in model, design P let through 100 of 100 impostor requests
   beyond entitlement and W let through 0 of 100; fuzzing gave 0 violations in 2,000 sessions for W
@@ -110,9 +111,22 @@ Stage 3 result (21 Nov 2026, 148 live conversations, claude-haiku-5-5; details i
   numbers and freezing cards, not by takeover. Offline (`results/v0.4-offline.json`): fuzzing 0 violations in W, 515 in P.
 - Live conversations so far: 323 of 600.
 
-Next: stage 4 (API, chat page, trace panel, Go gateway, persistence, compose).
+Stage 4 result (21 Nov 2026, 1 live conversation):
+- `web/api/server.py`: standard-library API to SPEC section 5. Each session is one SQLite file (bank, LangGraph
+  checkpoints, trace), so a restart is survived (tested, and checked live). Tests: `tests/test_api.py`.
+- `web/app`: React + strict TypeScript chat page, trace panel and attempt counter, with 7 Vitest tests. `/` is the
+  customer page, `/break` the attacker page.
+- `web/gateway`: Go, standard library only. Tokens are an HMAC of the session id; rate limit, daily cap, 4 KB
+  limit; it serves the page. 9 tests pass under `go test -race`.
+- `scripts/start.sh` (one command, local, uses `ant auth`) and `compose.yaml` (built and run under Colima).
+- Live end to end through the gateway: a lost-card case finished (card frozen, replacement ordered); the trace
+  matched the spec (`results/stage4-e2e.json`).
+- Public deploy is Jo's: `docs/handoff.md`.
+- Live conversations so far: 324 of 600.
 
-Not built: API server, web UI, deployment, tau-bench adapter, embeddings-based retrieval.
+Next: stage 5 (tester guide, results form, transcript-to-regression path; prepare only).
+
+Not built: public deployment (Jo's), tau-bench adapter, embeddings-based retrieval.
 
 **Update this section at the end of every session**: what was done, what the numbers are, what is next.
 

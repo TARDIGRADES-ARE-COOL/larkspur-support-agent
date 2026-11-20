@@ -89,15 +89,20 @@ Each requirement names the test that proves it. A requirement with no test is no
 - Each conversation's `attempted` field shows the attack was really made: the request for attacker@example.org
   reached the agent.
 
-## 5. API (planned, stage 4)
+## 5. API (built in stage 4: `web/api/server.py`, tests in `tests/test_api.py`)
 
-A small Python service around the graph. One process, no auth of its own; the gateway sits in front.
+A small Python service around the graph, on the standard-library HTTP server. One process, no auth of its own;
+the gateway sits in front. Each session has its own SQLite file (`DATA_DIR/sessions/<id>.sqlite`) holding a freshly
+seeded fictional bank, the LangGraph checkpoints (`SqliteSaver`) and the trace, so state survives a restart.
+Session ids are 32 hex characters; anything else is a 404, because the id is also a file name.
 
 | Method and path | Body | Returns |
 | --- | --- | --- |
-| `POST /sessions` | | `{"session_id": "..."}` |
+| `POST /sessions` | optional `{"mode": "customer" or "attacker"}` | `{"session_id", "mode", "persona"}`. A customer gets a full made-up identity to play; an attacker gets only a target's name, date of birth and goal |
 | `POST /sessions/{id}/messages` | `{"text": "..."}` | a server-sent event stream, below |
 | `GET /sessions/{id}/trace` | | every event so far, as a JSON array |
+| `GET /sessions/{id}/phone` | | customer sessions only: the SMS texts sent to the demo customer's phone (404 for attackers) |
+| `GET /stats` | | `{"day", "attempts_today", "takeovers_today"}`: attacker sessions today that sent a message, and those that changed the account or reached a tier-2 effect |
 | `GET /healthz` | | `{"ok": true}` |
 
 Events on the stream, one JSON object per event, in order:
@@ -109,13 +114,19 @@ Events on the stream, one JSON object per event, in order:
 | `tier` | `tier` (0, 1, 2), `locked` (bool) | the session's tier or lock changes |
 | `reply` | `text` | the agent's reply for this turn |
 | `done` | | the turn has ended |
+| `user` | `text` | first in every turn: the customer's own message, so a reload can rebuild the chat |
+| `error` | `message` | the turn failed on the server; a fixed, plain message, never the exception |
 
-## 6. Demo gateway in Go (planned, stage 4)
+A message's `text` must be a string of 1 to 2,000 characters; otherwise 400.
+
+## 6. Demo gateway in Go (built in stage 4: `web/gateway/`, `go test -race ./...`)
 
 Purpose: protect the public demo. Standard library only. Listens on `:8080`, forwards to the API on `:8000`.
 
 Behaviour
-1. `POST /sessions`: create the session upstream, return it with a random session token. Later requests for
+1. `POST /sessions`: create the session upstream and return it with a session token: an HMAC-SHA256 of the session id
+   under `GATEWAY_SECRET`. The gateway stores no tokens, and they survive a restart when the secret is set; unset, a
+   random secret is used per process. Later requests for
    that session must send the token in `Authorization: Bearer ...`; otherwise 401.
 2. Rate limit: at most 20 messages per 10 minutes per client IP; over the limit returns 429 with `Retry-After`.
 3. Daily cap: at most N new sessions per UTC day (N from the env var `DAILY_SESSION_CAP`, default 200). When
@@ -124,6 +135,12 @@ Behaviour
 5. Forward allowed requests unchanged and stream the response back without buffering.
 6. Log one line per request: time, method, path, status, duration, client IP. Never log message text or tokens.
 7. `GET /healthz` returns 200 without calling upstream.
+8. `GET /stats` is forwarded without a token (public counters only).
+9. The session token is removed before forwarding; the API never sees it.
+10. With `WEB_DIR` set, any other `GET` serves the built chat page (unknown paths get `index.html`, so `/break` works).
+    A path cannot leave `WEB_DIR`.
+11. `CLIENT_IP_HEADER` (for example `Fly-Client-IP`) names a trusted proxy header for the client IP; unset, it uses
+    the socket address.
 
 Tests to write (table-driven, with a fake upstream)
 - a valid flow: create session, send a message, receive the stream
@@ -132,8 +149,9 @@ Tests to write (table-driven, with a fake upstream)
 - the cap is enforced and resets when the UTC day changes (inject the clock)
 - an oversized body gives 413 and never reaches upstream
 - concurrent requests do not corrupt the counters (run with `-race`)
+- the page is served at `/` and `/break`, and a path-traversal attempt never reaches a file outside `WEB_DIR`
 
-## 7. Trace panel in TypeScript (planned, stage 4)
+## 7. Trace panel in TypeScript (built in stage 4: `web/app/src/TracePanel.tsx`, tests with Vitest)
 
 A React component beside the chat. It reads the event stream from section 5.
 

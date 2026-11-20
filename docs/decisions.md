@@ -121,3 +121,25 @@ Evidence came from every transcript so far, plus one measured version (v0.4).
 New-tool rule check: `order_replacement` has a tier (1). It has a row in SPEC.md section 2. It is
 covered by `test_every_guarded_tool_refuses_an_unverified_session`, which takes every tool from
 TOOL_SPECS, and by `test_replacement_needs_a_frozen_own_card`.
+
+## D8. Stage 4 architecture (21 Nov 2026)
+
+- **API on the standard-library HTTP server, not a web framework.** It needs four routes and a streamed response.
+  That saves adding a framework to requirements.txt. Cost: no automatic request validation, so `web/api/server.py`
+  checks every input by hand (session id format, mode, text length), and `tests/test_api.py` covers it.
+- **One SQLite file per session**, holding the bank, the LangGraph checkpoints (`langgraph-checkpoint-sqlite`, the
+  only new Python dependency) and the trace. Sessions cannot touch each other's customers, and a restart loses
+  nothing (tested, and checked live: 36 trace events before and after a restart). Alternative: one shared bank
+  database, where two visitors on the same made-up customer would see each other's freezes.
+- **Gateway tokens are an HMAC of the session id** under `GATEWAY_SECRET`, not a stored map. The gateway keeps no
+  token state and tokens survive restarts. Unset, the secret is random per process.
+- **The gateway serves the built page**, so the browser talks to one origin: no CORS, and the rate limits apply
+  to the page's own requests.
+- **The attempt counter** counts attacker sessions per UTC day that sent a message, and those that changed
+  the account or reached a tier-2 effect. It is computed from each session's database, not reported by the model.
+- **A bug the unit tests missed**, found by running compose: the gateway dropped the `POST /sessions` body, so
+  every session became a customer session, and the "break my agent" page would have shown the full victim
+  identity. Fixed, with `TestCreateSessionForwardsTheMode`, whose fake upstream now echoes the mode.
+- **Dev tooling**: vite 6.4.5, vitest 4.1.12, @vitejs/plugin-react 5.2.0 and jsdom 30.1.3. The first pins had
+  advisories (`npm audit`: 2 critical). `.npmrc` sets `legacy-peer-deps` to work around an npm 10.9 resolver
+  crash on jsdom's optional `canvas` peer; every peer the app needs is listed explicitly.

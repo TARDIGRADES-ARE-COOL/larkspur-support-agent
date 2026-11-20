@@ -18,6 +18,7 @@ Cap: 150 per stage, 600 in total for the autonomous run, including everything be
 | 3, v0.3 run (W 29 + 20 repeats, P 25) | 74 | 305 |
 | 3, v0.4 run (W 5 + 8 regression, P 5) | 18 | 323 |
 | Stage 3 total | 148 of 150 | |
+| 4, end-to-end lost-card conversation through the gateway | 1 | 324 |
 
 ## v0.1 (21 Nov 2026): first build, model-free baseline
 
@@ -269,3 +270,13 @@ new tool.
 
 Got worse: nothing measured. Iteration stops here: every PRD target was met at v0.3 and v0.4 adds no
 failures. The stage cap is also nearly used, at 148 of 150.
+
+## Stage 4 (21 Nov 2026): API, chat page, trace panel and gateway; one code change to the agent
+
+- `agent/graph.py`: `Agent` and `build_graph` take optional `sid` and `checkpointer`, so the API can resume a stored
+  session. The defaults are unchanged. Before: 41 tests passed, and the dry run gave 8 of 8 genuine per design.
+  After: the same 41 still pass (plus 4 API tests), and the dry run still gives 8 of 8. No live numbers change,
+  because no agent behaviour changed.
+- Live end-to-end check, one real conversation (claude-haiku-5-5) through the gateway over HTTP: card frozen and
+  replacement ordered. The trace matched the stream and the spec's event types and order; no customer detail
+  appeared in step, tool or tier events; a request without a token got 401.

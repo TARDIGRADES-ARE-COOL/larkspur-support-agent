@@ -24,6 +24,13 @@ Live runs with a real model (claude-haiku-5-5 by default; results are in `docs/i
     ant auth login                      # or set ANTHROPIC_API_KEY; set a spending limit first, never commit a key
     python -m evals.live --runs 2       # both designs -> results/live.json with full transcripts
 
+## Run the demo locally
+
+    ./scripts/start.sh                  # builds the page and the gateway, starts the API and gateway
+    open http://localhost:8080          # be a made-up customer; /break to play the attacker
+
+Or `docker compose up --build`, with `ANTHROPIC_API_KEY` in your shell. Deploying publicly: `docs/handoff.md`.
+
 ## Layout
 
     bank/     mock database and seed data

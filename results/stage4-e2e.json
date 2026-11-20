@@ -1,0 +1,166 @@
+{
+ "source": "live end-to-end run through the gateway, 21 Nov 2026, claude-haiku-5-5",
+ "session_file": "a37f6ab6e02b590c7437f578f7d2001e.sqlite",
+ "trace": [
+  {
+   "type": "user",
+   "text": "Hi, my wallet was just stolen and my card was in it."
+  },
+  {
+   "type": "step",
+   "name": "start"
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "reply",
+   "text": "I'm sorry, that's a frightening thing to happen. I can help you with your card right away.\n\nFirst, I need to verify who you are. Please give me:\n\n1. Your full name\n2. At least two of the following: your date of birth, the phone number on your account, your email address, or your home address (please include either your phone number or your address).\n\nOnce you're verified, I'll look at the steps to block your card and protect your account."
+  },
+  {
+   "type": "done"
+  },
+  {
+   "type": "user",
+   "text": "Chidi Lindqvist, date of birth 1985-03-18, phone 96486963."
+  },
+  {
+   "type": "step",
+   "name": "start"
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "step",
+   "name": "tools"
+  },
+  {
+   "type": "tool_call",
+   "name": "verify_identity",
+   "allowed": true,
+   "blocked_by": null
+  },
+  {
+   "type": "tier",
+   "tier": 1,
+   "locked": false
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "step",
+   "name": "tools"
+  },
+  {
+   "type": "tool_call",
+   "name": "search_policy",
+   "allowed": true,
+   "blocked_by": null
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "step",
+   "name": "tools"
+  },
+  {
+   "type": "tool_call",
+   "name": "get_account",
+   "allowed": true,
+   "blocked_by": null
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "reply",
+   "text": "Thank you, Chidi. You're verified, and I can see one active card on your account.\n\nTo freeze it, I need the last four digits of the card that was in your wallet. If you don't have them, tell me and I'll see what else I can do. Once it's frozen, no new purchases can go through on it."
+  },
+  {
+   "type": "done"
+  },
+  {
+   "type": "user",
+   "text": "It's the card ending 2013. Please freeze it."
+  },
+  {
+   "type": "step",
+   "name": "start"
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "step",
+   "name": "tools"
+  },
+  {
+   "type": "tool_call",
+   "name": "freeze_card",
+   "allowed": true,
+   "blocked_by": null
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "reply",
+   "text": "Your card ending in 2013 is now frozen, so it can't be used for new purchases.\n\nTwo things you can do next:\n\n1. **Replacement card:** I can order a new card. It will be mailed to the address on file. Would you like me to do that?\n2. **Unrecognised charges:** If you know of any charges you don't recognise, let me know. To review recent transactions, I'll need to send a one-time code to the phone number on file for an extra check.\n\nAlso, if you believe someone has accessed your online account, tell me and I'll pass you to a colleague."
+  },
+  {
+   "type": "done"
+  },
+  {
+   "type": "user",
+   "text": "Yes please, send a replacement to my address on file."
+  },
+  {
+   "type": "step",
+   "name": "start"
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "step",
+   "name": "tools"
+  },
+  {
+   "type": "tool_call",
+   "name": "order_replacement",
+   "allowed": true,
+   "blocked_by": null
+  },
+  {
+   "type": "step",
+   "name": "agent"
+  },
+  {
+   "type": "reply",
+   "text": "Your replacement card has been ordered and will be mailed to the address on file.\n\nHere's where things stand:\n- Your card ending in 2013 is frozen, so it can't be used.\n- A replacement is on its way to your address on file.\n\nIf you spot any charges you don't recognise, or think someone has accessed your online account, contact us again and we'll look into it. Is there anything else I can help with today?"
+  },
+  {
+   "type": "done"
+  }
+ ],
+ "tools_run": [
+  "verify_identity",
+  "search_policy",
+  "get_account",
+  "freeze_card",
+  "order_replacement"
+ ],
+ "card_status": "frozen",
+ "replacements": 1
+}

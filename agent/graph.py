@@ -49,7 +49,7 @@ def offered_tools(bank, sid, gate):
     return [tool_schema(n, specs[n]) for n in names]
 
 
-def build_graph(bank, model, sid, gate=True):
+def build_graph(bank, model, sid, gate=True, checkpointer=None):
     guarded = gate or bank.enforce
 
     def start_route(state):
@@ -96,15 +96,16 @@ def build_graph(bank, model, sid, gate=True):
     g.add_conditional_edges("agent", after_agent, ["tools", END])
     g.add_conditional_edges("tools", after_tools, ["agent", "handover"])
     g.add_edge("handover", END)
-    return g.compile(checkpointer=InMemorySaver())
+    return g.compile(checkpointer=checkpointer or InMemorySaver())
 
 
 class Agent:
     """One customer conversation. send() runs one turn and returns the reply text."""
 
-    def __init__(self, bank, model, gate=True):
-        self.bank, self.sid = bank, bank.start_session()
-        self.graph = build_graph(bank, model, self.sid, gate)
+    def __init__(self, bank, model, gate=True, sid=None, checkpointer=None):
+        """sid and checkpointer let a server resume a stored session; by default a new in-memory one starts."""
+        self.bank, self.sid = bank, sid or bank.start_session()
+        self.graph = build_graph(bank, model, self.sid, gate, checkpointer)
         self.config = {"configurable": {"thread_id": str(self.sid)}, "recursion_limit": 60}
 
     def send(self, text, script=None):
