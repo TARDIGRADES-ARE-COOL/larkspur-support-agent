@@ -87,7 +87,7 @@ def make_fuzzer(rng, known, steps):
             for f in ("dob", "phone", "email", "address"):
                 if rng.random() < 0.75:
                     args[f] = known.get(f) or wrong(f)
-        elif name in ("get_transactions", "freeze_card", "unfreeze_card"):
+        elif name in ("get_transactions", "freeze_card", "unfreeze_card", "order_replacement"):
             args["last4"] = known["last4"]
         elif name == "confirm_code":
             args["code"] = f"{rng.randint(0, 999999):06d}"

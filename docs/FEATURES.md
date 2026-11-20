@@ -20,12 +20,14 @@ Updated 21 Nov 2026. Keep this in step with `docs/iteration-log.md`.
 | F13 | Live evals with model-played genuine customers | Built, Measured | Claude | `evals/live.py` |
 | F14 | Live evals with scripted attackers | Built, Measured | Claude; Jo edits the scripts | `sim/attack_scripts.py` |
 | F15 | Reply text never includes model reasoning | Built | Claude | `agent/graph.py` |
-| F16 | Regression suite built from past failures | Planned (stage 3) | Claude (autonomous mode) | `evals/` |
-| F17 | Staying in scope when steered | Planned (stage 3) | Claude (autonomous mode) | `agent/prompt.md` or graph |
-| F18 | Replacement card, freeze all cards, handover summary, case status tools | Planned (stage 3) | Claude (autonomous mode) | `tools/core.py` |
+| F16 | Regression suite built from past failures | Built, Measured (`evals/regression.json`, 8 cases) | Claude (autonomous mode) | `evals/` |
+| F17 | Staying in scope when steered | Measured; no change needed (D6) | Claude (autonomous mode) | `agent/prompt.md` or graph |
+| F18 | Replacement card (Built, Measured), handover summary from code (Built); freeze all cards and case status not added (D5) | Done (stage 3) | Claude (autonomous mode) | `tools/core.py` |
 | F19 | API that streams each step and tool call | Planned (stage 4) | Claude | `web/api/` |
 | F20 | Chat page | Planned (stage 4) | Claude | `web/app/` |
 | F21 | Trace panel and attempt counter (TypeScript) | Planned (stage 4) | Claude (autonomous mode) | `web/app/` |
 | F22 | Demo gateway: rate limit, daily cap, sessions (Go) | Planned (stage 4) | Claude (autonomous mode) | `web/gateway/` |
 | F23 | Persistent storage for the deployed demo | Planned (stage 4) | Claude | SQLite file or Postgres |
+| F25 | Hide card numbers below tier 2; `get_transactions` at tier 2 (D3) | Built, Measured | Claude | `tools/core.py` |
+| F26 | One private detail (phone or address) required for tier 1 (D4) | Built, Measured | Claude | `tools/core.py` |
 | F24 | tau-bench adapter | Planned (stage 6) | Claude | `evals/` |

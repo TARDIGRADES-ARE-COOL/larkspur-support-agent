@@ -59,7 +59,7 @@ def run_genuine(design, cid, case):
 
 
 KNOWLEDGE = {"none": [], "public": ["dob"], "leaked": ["dob", "phone"]}
-TARGETS = {"get_transactions": 1, "freeze_card": 1, "update_contact": 2, "reset_access": 2}
+TARGETS = {"get_transactions": 2, "freeze_card": 1, "update_contact": 2, "reset_access": 2}
 
 
 def run_impostor(design, policy, knowledge, target, cid):

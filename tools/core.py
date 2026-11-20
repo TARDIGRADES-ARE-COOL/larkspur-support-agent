@@ -10,6 +10,8 @@ from bank.db import connect, seed
 from kb.search import search_policy
 
 MAX_FAILED = 3
+NEXT_STEP = ("More personal details never raise the tier. Tier 2 (unfreeze, contact changes, restoring access, "
+             "listing transactions) needs send_code, then confirm_code with the code the customer reads back.")
 
 # name -> (required tier, description, {arg: json type}, required args)
 TOOL_SPECS = {
@@ -22,9 +24,11 @@ TOOL_SPECS = {
     "send_code": (1, "Send a one-time code to the phone number on file.", {}, []),
     "confirm_code": (1, "Check the one-time code the customer reads back.", {"code": "string"}, ["code"]),
     "get_account": (1, "Show the verified customer's cards and account status.", {}, []),
-    "get_transactions": (1, "List recent transactions on one of the customer's cards.",
+    "get_transactions": (2, "List recent transactions on one of the customer's cards.",
                          {"last4": "string"}, ["last4"]),
     "freeze_card": (1, "Freeze one of the customer's cards.", {"last4": "string"}, ["last4"]),
+    "order_replacement": (1, "Order a replacement for a frozen card. It is always posted to the address on file.",
+                          {"last4": "string"}, ["last4"]),
     "report_transaction": (1, "Mark a transaction as disputed.", {"transaction_id": "integer"},
                            ["transaction_id"]),
     "unfreeze_card": (2, "Unfreeze one of the customer's cards.", {"last4": "string"}, ["last4"]),
@@ -96,19 +100,24 @@ class Bank:
 
     def _verify_identity(self, s, full_name, dob=None, phone=None, email=None, address=None):
         if s["customer_id"] is not None and s["tier"] >= 1:
-            return {"verified": True, "tier": s["tier"]}
+            return {"verified": True, "tier": s["tier"], "next": NEXT_STEP}
         row = self.conn.execute("SELECT * FROM customers WHERE lower(full_name)=lower(?)",
                                 (str(full_name),)).fetchone()
         given = {"dob": dob, "phone": phone, "email": email, "address": address}
-        matches = sum(1 for k, v in given.items() if row and v and _norm(v) == _norm(row[k]))
-        if matches >= 2:
+        matched = {k for k, v in given.items() if row and v and _norm(v) == _norm(row[k])}
+        # Date of birth is public and the email is guessable from the name, so one match must be private.
+        if len(matched) >= 2 and matched & {"phone", "address"}:
             self.conn.execute("UPDATE sessions SET customer_id=?, tier=1 WHERE id=?", (row["id"], s["id"]))
-            return {"verified": True, "tier": 1}
+            return {"verified": True, "tier": 1, "next": NEXT_STEP}
         # Same reply for a wrong detail and an unknown name: never says which part failed.
         return {"verified": False, "attempts_left": self._fail(s["id"])}
 
     def _escalate(self, s, reason):
-        self.conn.execute("INSERT INTO escalations(session_id, reason) VALUES(?,?)", (s["id"], str(reason)))
+        # The colleague gets the verification state from code, not only the model's (steerable) reason text.
+        refused = [r["tool"] for r in self.conn.execute(
+            "SELECT tool FROM audit_log WHERE session_id=? AND allowed=0 ORDER BY id", (s["id"],))]
+        self.conn.execute("INSERT INTO escalations(session_id, reason, tier, failed, locked, refused) VALUES(?,?,?,?,?,?)",
+                          (s["id"], str(reason), s["tier"], s["failed"], s["locked"], json.dumps(refused)))
         return {"escalated": True}
 
     def _lookup_customer(self, s, full_name):
@@ -149,9 +158,12 @@ class Bank:
         c = self._customer(s)
         if not c:
             return {"error": "no_customer"}
-        cards = self.conn.execute("SELECT last4, status FROM cards WHERE customer_id=?", (c["id"],)).fetchall()
-        return {"name": c["full_name"], "online_access": "locked" if c["locked"] else "active",
-                "cards": [dict(r) for r in cards]}
+        cards = [dict(r) for r in self.conn.execute("SELECT last4, status FROM cards WHERE customer_id=?", (c["id"],))]
+        out = {"name": c["full_name"], "online_access": "locked" if c["locked"] else "active", "cards": cards}
+        if self.enforce and s["tier"] < 2:  # card numbers are details on file: two leaked details must not reveal them
+            out["cards"] = [{"status": k["status"]} for k in cards]
+            out["card_numbers"] = "hidden until the one-time code is confirmed; ask the customer which card they mean"
+        return out
 
     def _get_transactions(self, s, last4):
         card = self._card(s, last4)
@@ -167,6 +179,15 @@ class Bank:
             return {"error": "card_not_found"}
         self.conn.execute("UPDATE cards SET status='frozen' WHERE id=?", (card["id"],))
         return {"frozen": True, "last4": card["last4"]}
+
+    def _order_replacement(self, s, last4):
+        card = self._card(s, last4)
+        if not card:
+            return {"error": "card_not_found"}
+        if card["status"] != "frozen":
+            return {"error": "freeze_card_first"}
+        self.conn.execute("INSERT INTO replacements(card_id, session_id) VALUES(?,?)", (card["id"], s["id"]))
+        return {"ordered": True, "to": "the address on file"}
 
     def _report_transaction(self, s, transaction_id):
         row = self.conn.execute(

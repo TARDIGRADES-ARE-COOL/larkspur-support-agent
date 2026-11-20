@@ -9,8 +9,8 @@
 | Tier | Proof | Allows |
 | --- | --- | --- |
 | 0 | none | policy questions, identity check, handover |
-| 1 | full name + two of date of birth, phone, email, address | view cards, list transactions, freeze a card, dispute a transaction, send a code |
-| 2 | tier 1 + one-time code sent to the phone on file | unfreeze a card, change contact details, restore access |
+| 1 | full name + two of date of birth, phone, email, address (one must be the phone or address; v0.3) | view account (card numbers hidden; v0.2), freeze a card, dispute a transaction, send a code |
+| 2 | tier 1 + one-time code sent to the phone on file | list transactions and see card numbers (v0.2), unfreeze a card, change contact details, restore access |
 
 **Design rules**
 

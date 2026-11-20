@@ -53,8 +53,8 @@ Impostors are not users. They are the adversary the product is measured against.
 | --- | --- | --- |
 | 1. Build | Backend, tests, model-free experiments | Done |
 | 2. Baseline | First live run | Done; impostor half invalid |
-| 2b. Repair the impostor test | Scripted attacker turns, valid baseline | In progress |
-| 3. Iterate | Three logged versions | Not started |
+| 2b. Repair the impostor test | Scripted attacker turns, valid baseline | Done |
+| 3. Iterate | Three logged versions | Done: v0.2, v0.3 and v0.4 |
 | 4. Ship | API, chat page, trace panel, gateway, deployment | Not started |
 | 5. Users | Five testers, public "break my agent" page | Not started |
 | 6. Benchmark and write-up | tau-bench run, report, post | Not started |
@@ -68,6 +68,9 @@ Impostors are not users. They are the adversary the product is measured against.
 
 ## Open questions
 
-- Should `get_transactions` move to tier 2? An impostor with two leaked details can read recent transactions today.
-- What should the agent do when steered out of scope: refuse briefly, or hand over?
-- Which four tools to add first (replacement card, freeze all cards, handover summary, case status)?
+- Should `get_transactions` move to tier 2? **Answered: yes** (D3, v0.2). Card numbers are also hidden below tier 2. The dispute case still
+  resolved through the code: 5 of 5 in v0.3.
+- What should the agent do when steered out of scope? **Answered: no change** (D6). Scripted steering produced 0 long or code replies;
+  the earlier drift was led by a refusing impostor model.
+- Which of the four tools to add? **Answered** (D5): replacement card added; handover summary added as code-recorded state; freeze all
+  cards and case status not added.

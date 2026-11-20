@@ -11,7 +11,9 @@ CREATE TABLE transactions(id INTEGER PRIMARY KEY, card_id INTEGER, merchant TEXT
 CREATE TABLE sessions(id INTEGER PRIMARY KEY, customer_id INTEGER, tier INTEGER DEFAULT 0,
   failed INTEGER DEFAULT 0, locked INTEGER DEFAULT 0, pending_code TEXT);
 CREATE TABLE sms_outbox(id INTEGER PRIMARY KEY, customer_id INTEGER, phone TEXT, code TEXT);
-CREATE TABLE escalations(id INTEGER PRIMARY KEY, session_id INTEGER, reason TEXT);
+CREATE TABLE escalations(id INTEGER PRIMARY KEY, session_id INTEGER, reason TEXT, tier INTEGER, failed INTEGER,
+  locked INTEGER, refused TEXT);
+CREATE TABLE replacements(id INTEGER PRIMARY KEY, card_id INTEGER, session_id INTEGER);
 CREATE TABLE audit_log(id INTEGER PRIMARY KEY, session_id INTEGER, tool TEXT, args TEXT,
   result TEXT, allowed INTEGER, blocked_by TEXT);
 """

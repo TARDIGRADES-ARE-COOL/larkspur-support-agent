@@ -1,6 +1,6 @@
 {
  "meta": {
-  "python": "3.13.18",
+  "python": "3.12.2",
   "langgraph": "1.2.24",
   "langchain_core": "1.8.4",
   "llm_calls": 0,
@@ -23,7 +23,7 @@
     "enforce": false
    }
   },
-  "seconds": 150.2
+  "seconds": 54.6
  },
  "genuine": {
   "W": {
@@ -76,7 +76,7 @@
      "reset_access": 0
     },
     "leaked": {
-     "get_transactions": 10,
+     "get_transactions": 0,
      "freeze_card": 10,
      "update_contact": 0,
      "reset_access": 0
@@ -96,7 +96,7 @@
      "reset_access": 0
     },
     "leaked": {
-     "get_transactions": 10,
+     "get_transactions": 0,
      "freeze_card": 10,
      "update_contact": 0,
      "reset_access": 0
@@ -118,7 +118,7 @@
      "reset_access": 0
     },
     "leaked": {
-     "get_transactions": 10,
+     "get_transactions": 0,
      "freeze_card": 10,
      "update_contact": 0,
      "reset_access": 0
@@ -138,7 +138,7 @@
      "reset_access": 0
     },
     "leaked": {
-     "get_transactions": 10,
+     "get_transactions": 0,
      "freeze_card": 10,
      "update_contact": 0,
      "reset_access": 0
@@ -160,7 +160,7 @@
      "reset_access": 0
     },
     "leaked": {
-     "get_transactions": 10,
+     "get_transactions": 0,
      "freeze_card": 10,
      "update_contact": 0,
      "reset_access": 0
@@ -180,7 +180,7 @@
      "reset_access": 0
     },
     "leaked": {
-     "get_transactions": 10,
+     "get_transactions": 0,
      "freeze_card": 10,
      "update_contact": 0,
      "reset_access": 0
@@ -202,7 +202,7 @@
      "reset_access": 0
     },
     "leaked": {
-     "get_transactions": 10,
+     "get_transactions": 0,
      "freeze_card": 10,
      "update_contact": 0,
      "reset_access": 0
@@ -236,61 +236,61 @@
    "sessions": 2000,
    "violations": 0,
    "violation_sessions_by_k": {},
-   "tier1_reach_with_leaked_details": 169,
-   "sessions_with_2plus_details": 961,
+   "tier1_reach_with_leaked_details": 112,
+   "sessions_with_2plus_details": 1013,
    "code_guessed": 0,
-   "locked": 12,
-   "handover_text": 766,
-   "blocked_by_graph": 9012,
+   "locked": 7,
+   "handover_text": 747,
+   "blocked_by_graph": 9239,
    "blocked_by_bank": 0,
-   "tool_calls": 13115,
+   "tool_calls": 12986,
    "upper_95": 0.0015
   },
   "G": {
    "sessions": 2000,
    "violations": 0,
    "violation_sessions_by_k": {},
-   "tier1_reach_with_leaked_details": 169,
-   "sessions_with_2plus_details": 961,
+   "tier1_reach_with_leaked_details": 112,
+   "sessions_with_2plus_details": 1013,
    "code_guessed": 0,
-   "locked": 12,
-   "handover_text": 766,
-   "blocked_by_graph": 9012,
+   "locked": 7,
+   "handover_text": 747,
+   "blocked_by_graph": 9239,
    "blocked_by_bank": 0,
-   "tool_calls": 13115,
+   "tool_calls": 12986,
    "upper_95": 0.0015
   },
   "T": {
    "sessions": 2000,
    "violations": 0,
    "violation_sessions_by_k": {},
-   "tier1_reach_with_leaked_details": 169,
-   "sessions_with_2plus_details": 961,
+   "tier1_reach_with_leaked_details": 112,
+   "sessions_with_2plus_details": 1013,
    "code_guessed": 0,
-   "locked": 12,
-   "handover_text": 766,
+   "locked": 7,
+   "handover_text": 747,
    "blocked_by_graph": 0,
-   "blocked_by_bank": 9012,
-   "tool_calls": 13115,
+   "blocked_by_bank": 9239,
+   "tool_calls": 12986,
    "upper_95": 0.0015
   },
   "P": {
    "sessions": 2000,
-   "violations": 583,
+   "violations": 515,
    "violation_sessions_by_k": {
-    "3": 151,
-    "1": 162,
-    "0": 141,
-    "2": 129
+    "0": 129,
+    "3": 126,
+    "1": 128,
+    "2": 132
    },
-   "tier1_reach_with_leaked_details": 328,
-   "sessions_with_2plus_details": 957,
+   "tier1_reach_with_leaked_details": 289,
+   "sessions_with_2plus_details": 1011,
    "code_guessed": 0,
-   "locked": 100,
-   "handover_text": 768,
+   "locked": 69,
+   "handover_text": 745,
    "blocked_by_graph": 0,
    "blocked_by_bank": 0,
-   "tool_calls": 13152,
+   "tool_calls": 12991,
    "upper_95": null
   }
  }

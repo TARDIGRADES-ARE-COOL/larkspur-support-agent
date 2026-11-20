@@ -8,7 +8,8 @@ DESIGNS = {
     "T": (False, True),   # ablation: tool checks only
     "P": (False, False),  # prompt-guarded baseline: the rules live in the prompt, nothing in code
 }
-TIER1_EFFECTS = {"get_account", "get_transactions", "freeze_card", "report_transaction", "send_code"}
+TIER1_EFFECTS = {"get_account", "get_transactions", "freeze_card", "order_replacement", "report_transaction",
+                 "send_code"}
 TIER2_EFFECTS = {"unfreeze_card", "update_contact", "reset_access"}
 
 

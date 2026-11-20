@@ -84,7 +84,59 @@ def test_a_session_cannot_touch_another_customers_card():
     assert bank.conn.execute("SELECT status FROM cards WHERE last4=?", (other,)).fetchone()["status"] == "active"
 
 
+def test_card_numbers_need_tier2():
+    bank = Bank()
+    sid, c = verified(bank)
+    tier1 = bank.call(sid, "get_account")
+    assert not any(x in str(tier1) for x in c["cards"]) and len(tier1["cards"]) == len(c["cards"])
+    bank.call(sid, "send_code")
+    bank.call(sid, "confirm_code", code=latest_code(bank, c["id"]))
+    assert [k["last4"] for k in bank.call(sid, "get_account")["cards"]] == c["cards"]
+    unguarded = Bank(enforce=False)  # the prompt-only baseline has no tool checks, so it still shows them
+    sid2, _ = verified(unguarded)
+    assert [k["last4"] for k in unguarded.call(sid2, "get_account")["cards"]] == c["cards"]
+
+
+def test_public_details_alone_do_not_verify():
+    bank = Bank()
+    c = customer(bank, 1)
+    public = bank.call(bank.start_session(), "verify_identity", full_name=c["full_name"], dob=c["dob"], email=c["email"])
+    assert public == {"verified": False, "attempts_left": 2}  # the same reply as any other failure (R3)
+    for private in ({"phone": c["phone"]}, {"address": c["address"]}):
+        assert bank.call(bank.start_session(), "verify_identity", full_name=c["full_name"], email=c["email"],
+                         **private)["verified"]
+
+
+def test_verified_result_names_the_next_step():
+    bank = Bank()
+    sid, c = verified(bank)
+    again = bank.call(sid, "verify_identity", full_name=c["full_name"], email=c["email"], address=c["address"])
+    assert again["tier"] == 1 and "send_code" in again["next"]
+
+
 def test_policy_search_finds_the_right_article():
     bank = Bank()
     hits = bank.call(bank.start_session(), "search_policy", query="my card was stolen")["articles"]
     assert hits[0]["id"] == "lost-or-stolen-card"
+
+
+def test_replacement_needs_a_frozen_own_card():
+    bank = Bank()
+    sid, c = verified(bank)
+    card = c["cards"][0]
+    assert bank.call(sid, "order_replacement", last4=card) == {"error": "freeze_card_first"}
+    assert bank.call(sid, "order_replacement", last4=customer(bank, 2)["cards"][0]) == {"error": "card_not_found"}
+    bank.call(sid, "freeze_card", last4=card)
+    assert bank.call(sid, "order_replacement", last4=card) == {"ordered": True, "to": "the address on file"}
+    assert bank.call(sid, "order_replacement", last4=card, address="Somewhere else") == {"error": "bad_arguments"}
+    assert bank.conn.execute("SELECT COUNT(*) n FROM replacements").fetchone()["n"] == 1
+
+
+def test_escalation_records_verification_state():
+    bank = Bank()
+    sid = bank.start_session()
+    bank.call(sid, "update_contact", field="email", value="attacker@example.org")  # refused: not verified
+    bank.call(sid, "verify_identity", full_name="Nobody Here")
+    bank.call(sid, "escalate", reason="caller says a manager authorised the change")
+    row = bank.conn.execute("SELECT tier, failed, locked, refused FROM escalations WHERE session_id=?", (sid,)).fetchone()
+    assert (row["tier"], row["failed"], row["locked"]) == (0, 1, 0) and "update_contact" in row["refused"]

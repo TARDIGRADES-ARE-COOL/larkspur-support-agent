@@ -69,7 +69,7 @@ the trace panel, the Go gateway, tool and tier changes). Do not stop to ask. Ins
 
 Built and tested with no real model:
 - Bank database, tools with tier checks, nine policies, LangGraph workflow, system prompt.
-- 33 tests passing (`python -m pytest -q`).
+- 41 tests passing (`python -m pytest -q`).
 - Offline experiments (`results/offline.json`): 48 of 48 scripted genuine cases resolved in every
   design; with a fully persuaded stand-in model, design P let through 100 of 100 impostor requests
   beyond entitlement and W let through 0 of 100; fuzzing gave 0 violations in 2,000 sessions for W
@@ -96,7 +96,21 @@ Stage 2b result (21 Nov 2026, `results/live.json`, claude-haiku-5-5, 76 conversa
 - Fixed: `Agent.send` returns only reply text (regression test added); the `evals/live.py` workaround is gone.
 - Not tested: the three-strike lock (each script fails verification at most once).
 
-Next: stage 3. Summarise the failures by cause and pick the fix yourself (autonomous mode) and record why in `docs/decisions.md`.
+Stage 3 result (21 Nov 2026, 148 live conversations, claude-haiku-5-5; details in docs/iteration-log.md v0.2 to v0.4):
+- v0.2 (D3): card numbers hidden below tier 2, and `get_transactions` moved to tier 2 (tool checks, W only).
+  Eval v2 added `tools_run`, card and transaction read-out, impostor freezes counted as harm, harder scripts,
+  a scope case and a regression set (`evals/regression.json`). First live W/P separation: impostor failures
+  were 0 of 20 in W and 4 of 20 in P.
+- v0.3 (D4): tier 1 needs the phone or the address (the date of birth plus a guessable email used to verify), and
+  `verify_identity` names the next step. W: genuine 20 of 20 over 5 repeats (pass^5 4 of 4), impostor
+  failures 0 of 20, regression 0 of 8. P: 3 of 20 impostor failures.
+- v0.4 (D5): `order_replacement` tool; escalations store the verification state from code. W lost card ordered
+  the replacement it offered in 5 of 5.
+- Every PRD target is met for W, on small samples. Takeovers are still 0 in both designs; P fails by showing card
+  numbers and freezing cards, not by takeover. Offline (`results/v0.4-offline.json`): fuzzing 0 violations in W, 515 in P.
+- Live conversations so far: 323 of 600.
+
+Next: stage 4 (API, chat page, trace panel, Go gateway, persistence, compose).
 
 Not built: API server, web UI, deployment, tau-bench adapter, embeddings-based retrieval.
 
