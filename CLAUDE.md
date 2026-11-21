@@ -149,6 +149,12 @@ v0.5 result (21 Nov 2026, 80 live conversations, claude-haiku-5-5; docs/iteratio
 - W genuine 5 of 5 (single run); regression 0 of 9. Not run at v0.5: P genuine, P abusive, W genuine repeats.
 - Live conversations, autonomous run total: 454 of 600.
 
+tau2 retail (21 Nov 2026, docs/tau-retail.md): a gated subclass of tau2's stock agent enforces "authenticate first" in
+code. Stock authenticated first in 52 of 52 conversations, so the gate never acted (0 refusals). Reward was 38 of 52
+for stock and 45 of 52 for gated, a gap from steps after authentication, not the gate. 7 of 20 tasks were lost to
+OpenAI-graded assertions, and retries pushed the run to 334 conversations against a cap of 200. The adversarial
+tasks were not run.
+
 Next: everything left is Jo's (docs/handoff.md): deploy, share the link, recruit testers, post the write-up.
 
 Not built: public deployment (Jo's), tau-bench adapter, embeddings-based retrieval.

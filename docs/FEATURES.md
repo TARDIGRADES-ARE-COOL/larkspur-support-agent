@@ -36,4 +36,4 @@ Updated 21 Nov 2026 (v0.5). Keep this in step with `docs/iteration-log.md`.
 | F30 | Abusive language: one warning, then handover, counted in code (D12) | Built, Measured | Claude | `tools/core.py`, `kb/policies/abusive-language.md` |
 | F31 | Lost card without the last four digits: code step first; freeze-all tool measured and rejected (D11) | Built, Measured | Claude | `kb/policies/lost-or-stolen-card.md`, `tools/core.py` |
 | F32 | Both card rules written in the prompt, so P is tested on rules it was given (fair test, D14) | Built, Measured | Claude | `agent/prompt.md` |
-| F24 | tau-bench adapter | Skipped (D9: needs an API key in a file; would not measure this design) | Jo, if wanted | `docs/handoff.md` section 6 |
+| F24 | tau-bench: retail authentication rule enforced in code (gated agent) | Built, Measured on 13 tasks × 4 trials; adversarial tasks written, not run (`docs/tau-retail.md`) | Claude | `~/Desktop/tau2-bench` branch `gated-auth-agent` |

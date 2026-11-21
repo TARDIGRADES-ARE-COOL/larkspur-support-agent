@@ -74,7 +74,21 @@ count is in `docs/iteration-log.md`. Raising either cap is your call.
 
 ## 6. Blocked or skipped items
 
-### tau-bench (stage 6): skipped, not run, no numbers
+### tau2 retail gated agent (21 Nov 2026): done, with two things left for Jo
+
+Measured on 13 retail tasks (`docs/tau-retail.md`). Left for Jo:
+1. **The 7 NL-assertion tasks.** tau2 grades them with `gpt-5.4-mini`, which needs `OPENAI_API_KEY` in
+   `~/Desktop/tau2-bench/.env`. Add a key, or decide to exclude those tasks (`run.py --task-ids ...`). Rerunning them
+   is about 56 conversations per arm at 4 trials.
+2. **The five adversarial tasks** (`src/experiments/gated_auth/adversarial_tasks.json`). Running them in both arms
+   at 3 trials is 30 conversations:
+   `cd ~/Desktop/tau2-bench/src && UV_FROZEN=1 ../.venv/bin/python -m experiments.gated_auth.run --arm stock --tasks adversarial --trials 3 --name gate_adv_stock`,
+   then the same with `--arm gated --name gate_adv_gated`.
+
+   Either run needs a new spend decision: the tau run already used 334 conversations against a cap of 200. The
+   branch `gated-auth-agent` is local; pushing it, or opening a PR to Sierra's repo, is also Jo's call.
+
+### tau-bench (stage 6): skipped, not run, no numbers (superseded by the retail run above)
 
 The banking domain exists: `banking_knowledge` in sierra-research/tau2-bench (the "tau3" banking tasks). It was
 skipped for two reasons, both checked against its README and docs on 21 Nov 2026:

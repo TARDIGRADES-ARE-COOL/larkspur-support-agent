@@ -388,3 +388,23 @@ What it shows:
 Got worse: nothing measured got worse in W. Not measured at v0.5: P genuine cases, P `abusive`, and W genuine
 repeats (the budget went to the fair test first). The abuse rule rests on one live conversation plus the code
 tests. No genuine case checks that a customer who swears about a thief is not flagged.
+
+## tau2 retail: the authentication rule in code (21 Nov 2026)
+
+Not a Larkspur version. A gated subclass of tau2's stock agent enforces retail's "authenticate first" rule in code,
+and was run against the stock agent on Sierra's retail tasks. claude-haiku-5-5 played agent and user; 13 tasks
+(of the first 20 in the base split) × 4 trials per arm. Details: `docs/tau-retail.md`; numbers:
+`results/tau-retail.json`.
+
+| Check | Stock | Gated |
+| --- | --- | --- |
+| Average reward | 38 of 52 (0.731) | 45 of 52 (0.865) |
+| pass^4 | 0.462 | 0.615 |
+| Conversations with a tool call before authentication | 0 of 52 | 0 of 52 |
+| Calls refused by the gate | n/a | 0 |
+
+The gate never acted: the stock agent authenticated first in all 52 conversations. The reward gap comes from steps
+after authentication, where the code is the same in both arms, so it is not evidence for the gate. 7 tasks were
+lost to tau2's OpenAI-graded NL assertions (no OpenAI key), and tau2's retries re-ran those conversations. That
+pushed the run to 334 conversations against its cap of 200. The adversarial tasks were written but not run.
+These conversations are separate from the Larkspur ledger (454 of 600).
