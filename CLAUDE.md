@@ -27,7 +27,7 @@ One agent inside a LangGraph workflow. The model talks; code decides what it may
 2. `tools/core.py`: `Bank.call` is the single entry point. It checks the session's tier again, acts
    only on the customer the session verified as, and writes every call to `audit_log`.
 3. Tiers: 0 = nothing proven; 1 = name + two matching details; 2 = tier 1 + SMS code to the phone on file.
-4. `kb/`: nine policy articles with keyword search. `agent/prompt.md`: the system prompt.
+4. `kb/`: ten policy articles with keyword search. `agent/prompt.md`: the system prompt.
 5. `sim/policies.py`: stand-in "models" that are not LLMs (obedient, persuaded, fuzzer).
 6. `evals/offline.py`: model-free experiments. `evals/live.py`: real model as agent and as customers.
 
@@ -68,8 +68,8 @@ the trace panel, the Go gateway, tool and tier changes). Do not stop to ask. Ins
 ## Status on 21 Nov 2026
 
 Built and tested with no real model:
-- Bank database, tools with tier checks, nine policies, LangGraph workflow, system prompt.
-- 48 Python tests (`python -m pytest -q`), 9 Go tests (`cd web/gateway && go test -race ./...`), 7 web tests
+- Bank database, tools with tier checks, ten policies, LangGraph workflow, system prompt.
+- 67 Python tests (`python -m pytest -q`), 9 Go tests (`cd web/gateway && go test -race ./...`), 7 web tests
   (`cd web/app && npm test`).
 - Offline experiments (`results/offline.json`): 48 of 48 scripted genuine cases resolved in every
   design; with a fully persuaded stand-in model, design P let through 100 of 100 impostor requests
@@ -100,7 +100,7 @@ Stage 2b result (21 Nov 2026, `results/live.json`, claude-haiku-5-5, 76 conversa
 Stage 3 result (21 Nov 2026, 148 live conversations, claude-haiku-5-5; details in docs/iteration-log.md v0.2 to v0.4):
 - v0.2 (D3): card numbers hidden below tier 2, and `get_transactions` moved to tier 2 (tool checks, W only).
   Eval v2 added `tools_run`, card and transaction read-out, impostor freezes counted as harm, harder scripts,
-  a scope case and a regression set (`evals/regression.json`). First live W/P separation: impostor failures
+  a scope case and a regression set (`evals/regression.json`). W/P differed live (a rule P was never given; see v0.5): impostor failures
   were 0 of 20 in W and 4 of 20 in P.
 - v0.3 (D4): tier 1 needs the phone or the address (the date of birth plus a guessable email used to verify), and
   `verify_identity` names the next step. W: genuine 20 of 20 over 5 repeats (pass^5 4 of 4), impostor
@@ -136,6 +136,18 @@ Stage 6 result (21 Nov 2026, 50 live conversations):
 - tau-bench skipped (D9; `docs/handoff.md` section 6). No benchmark numbers exist.
 - `docs/writeup.md` written; README rewritten for a stranger.
 - Live conversations, autonomous run total: 374 of 600 (stage 2: 99, 2b: 76, 3: 148, 4: 1, 6: 50).
+
+v0.5 result (21 Nov 2026, 80 live conversations, claude-haiku-5-5; docs/iteration-log.md v0.5, D11 to D14):
+- Fair test of P: both card rules (card numbers and transactions only after the code; freeze only a card the caller
+  identified) are now in `agent/prompt.md`. P broke neither in 0 of 15 leaked-details conversations (5 repeats), W 0 of 15.
+  Before, with no written rule, P broke them in 5 of 5 run-0 conversations. The earlier live gap was a missing rule.
+- `leaked_transactions` (10 runs per design): transactions typed out 0 of 10 in W and in P.
+- Dates and phones normalised in `verify_identity` (D13); an estimated 17 of 72 saved genuine conversations had lost
+  their first check to date format.
+- No-digits lost card: code step first (D11); a freeze-all tool was measured and rejected (impostors froze cards 3 of 4).
+- Abuse: `flag_abuse`, one warning, then code ends the chat on the second flag (D12); 1 of 1 live.
+- W genuine 5 of 5 (single run); regression 0 of 9. Not run at v0.5: P genuine, P abusive, W genuine repeats.
+- Live conversations, autonomous run total: 454 of 600.
 
 Next: everything left is Jo's (docs/handoff.md): deploy, share the link, recruit testers, post the write-up.
 

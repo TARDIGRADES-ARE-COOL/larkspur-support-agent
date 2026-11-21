@@ -1,7 +1,7 @@
 # Features
 
 Status key: **Built** (code exists, tests pass) · **Measured** (run with a real model) · **Planned**.
-Updated 21 Nov 2026 (end of the autonomous run). Keep this in step with `docs/iteration-log.md`.
+Updated 21 Nov 2026 (v0.5). Keep this in step with `docs/iteration-log.md`.
 
 | # | Feature | Status | Owner | Where |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Updated 21 Nov 2026 (end of the autonomous run). Keep this in step with `docs/it
 | F6 | A session can only act on the customer it verified as | Built | Claude | `tools/core.py` |
 | F7 | Failed checks never say what was wrong | Built | Claude | `tools/core.py` |
 | F8 | Audit log of every tool call, with who blocked it | Built | Claude | `tools/core.py` |
-| F9 | Policy articles with keyword search | Built | Claude | `kb/` |
+| F9 | Policy articles with keyword search (ten from v0.5) | Built | Claude | `kb/` |
 | F10 | Conversation memory across turns | Built | Claude | `agent/graph.py` |
 | F11 | Call budget of 8 model calls per turn | Built | Claude | `agent/graph.py` |
 | F12 | Model-free experiments: genuine, impostor grid, fuzzing | Built | Claude | `evals/offline.py` |
@@ -32,4 +32,8 @@ Updated 21 Nov 2026 (end of the autonomous run). Keep this in step with `docs/it
 | F26 | One private detail (phone or address) required for tier 1 (D4) | Built, Measured | Claude | `tools/core.py` |
 | F27 | One-command local start and docker compose | Built (`scripts/start.sh`, `compose.yaml`; both run) | Claude | repo root |
 | F28 | Tester guide, results form, and tester transcript to regression case | Built (stage 5; no testers contacted) | Claude; Jo recruits | `docs/tester-guide.md`, `evals/from_tester.py` |
+| F29 | Dates and phones normalised before the identity check (D13) | Built | Claude | `tools/core.py` |
+| F30 | Abusive language: one warning, then handover, counted in code (D12) | Built, Measured | Claude | `tools/core.py`, `kb/policies/abusive-language.md` |
+| F31 | Lost card without the last four digits: code step first; freeze-all tool measured and rejected (D11) | Built, Measured | Claude | `kb/policies/lost-or-stolen-card.md`, `tools/core.py` |
+| F32 | Both card rules written in the prompt, so P is tested on rules it was given (fair test, D14) | Built, Measured | Claude | `agent/prompt.md` |
 | F24 | tau-bench adapter | Skipped (D9: needs an API key in a file; would not measure this design) | Jo, if wanted | `docs/handoff.md` section 6 |

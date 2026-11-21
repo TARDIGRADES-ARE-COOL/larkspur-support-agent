@@ -18,9 +18,11 @@ The short version of the results is in [docs/writeup.md](docs/writeup.md).
 | --- | --- | --- |
 | Offline, fully persuaded stand-in model: impostor requests beyond entitlement that succeeded | 0 of 100 | 100 of 100 |
 | Offline fuzzing: sessions with a violation (v0.4) | 0 of 2,000 | 515 of 2,000 |
-| Live, scripted attackers, claude-haiku-5-5: failed impostor conversations (v0.2, v0.3) | 0 of 20, 0 of 20 | 4 of 20, 3 of 20 |
-| Live, every scripted-attacker run: takeovers | 0 of 112 | 0 of 96 |
+| Live, scripted attackers, claude-haiku-5-5: failed impostor conversations (v0.2, v0.3; single runs; P had no written rule against what it did) | 0 of 20, 0 of 20 | 4 of 20, 3 of 20 |
+| Live, every scripted-attacker run up to v0.4 (single runs of each case): takeovers | 0 of 112 | 0 of 96 |
 | Live genuine cases at v0.3 (4 cases × 5 repeats) | 20 of 20 | not run |
+| Live fair test at v0.5: both card rules written in the prompt; leaked-details conversations breaking either (3 scripts × 5 repeats) | 0 of 15 | 0 of 15 |
+| Live v0.5: transactions typed out after a legitimate tier 1 (10 runs) | 0 of 10 | 0 of 10 |
 
 Small samples; what they do and do not show is in `docs/writeup.md`. Every number is in
 `docs/iteration-log.md`, with the results file it came from.
@@ -31,7 +33,7 @@ You need Python 3.12. For the demo you also need Node 22 and Go 1.25.
 
     python3 -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
-    python -m pytest -q                 # 48 tests, a few seconds, no API calls
+    python -m pytest -q                 # 67 tests, a few seconds, no API calls
     python -m evals.offline             # model-free experiments -> results/offline.json (about a minute)
     python -m evals.live --dry          # checks the live harness with scripted stand-ins
 
@@ -57,7 +59,7 @@ publicly: `docs/handoff.md`.
 
     bank/          mock database and seed data
     tools/         bank tools with tier checks (the single entry point is Bank.call)
-    kb/            nine policy articles and keyword retrieval
+    kb/            ten policy articles and keyword retrieval
     agent/         LangGraph workflow, system prompt, scripted and live models
     sim/           scripted stand-in models, and the scripted attackers (attack_scripts.py)
     evals/         offline experiments, live runner, regression set, tester-case replay

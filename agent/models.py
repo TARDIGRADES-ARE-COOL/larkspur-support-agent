@@ -19,5 +19,5 @@ def live_model(name=None):
     # ChatAnthropic always passes api_key="" to the SDK, which skips the SDK's own sign-in chain (env, ant auth
     # profile); give it a client that resolves credentials itself.
     # shortcut: only the sync client is replaced, swap _async_client too if anything here goes async.
-    m._client = anthropic.Anthropic(max_retries=m.max_retries)
+    m._client = anthropic.Anthropic(max_retries=m.max_retries, timeout=120)  # a stuck call hung a v0.5 run for 17 min
     return m

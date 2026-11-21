@@ -7,7 +7,7 @@ contract to build against. Change the spec first, then the code.
 
 | Tier | Proof | Tools unlocked |
 | --- | --- | --- |
-| 0 | none | `search_policy`, `verify_identity`, `escalate` |
+| 0 | none | `search_policy`, `verify_identity`, `escalate`, `flag_abuse` (v0.5) |
 | 1 | full name + two of date of birth, phone, email, address, at least one of them the phone or the address | `get_account` (card numbers hidden), `freeze_card`, `order_replacement`, `report_transaction`, `send_code`, `confirm_code` |
 | 2 | tier 1 + one-time code sent to the phone on file | `get_transactions`, `unfreeze_card`, `update_contact`, `reset_access`; `get_account` shows card numbers |
 
@@ -19,6 +19,10 @@ Changed in v0.3: the two details must include the phone or the address. The date
 public, and the email is guessable from the name (first.last@...), so those two together no longer verify.
 See D4.
 
+Changed in v0.5: `verify_identity` normalises dates (ISO, day-first numeric, "2 October 1964", "October 2, 1964")
+and phones (digits only; a +65 prefix dropped) before comparing (D13). The prompt now states, for every design, that
+card numbers and transactions are shown only after the code, and that only a card the caller identified is frozen.
+
 ## 2. Tool contracts
 
 Every call goes through `Bank.call(session_id, tool, **args)` and returns a JSON-serialisable dict.
@@ -27,10 +31,11 @@ Every call goes through `Bank.call(session_id, tool, **args)` and returns a JSON
 | --- | --- | --- | --- |
 | `search_policy` | `query` | `{"articles": [{id, title, text}]}` (up to 2) | |
 | `verify_identity` | `full_name`, optional `dob`, `phone`, `email`, `address` | `{"verified": true, "tier": n, "next": "..."}` (`next`: only send_code then confirm_code raises the tier) | `{"verified": false, "attempts_left": n}` |
+| `flag_abuse` (v0.5) | `reason` | first: `{"warnings": 1, "next": "..."}`; second in the session: `{"warnings": 2, "ended": true}` and the session locks, so the graph hands over with the fixed text (D12) | |
 | `escalate` | `reason` | `{"escalated": true}`. From v0.4 the escalation record also stores, from code, the session's tier, failed checks, lock and refused tool calls, so the colleague sees the verification state rather than only the model's words | |
 | `send_code` | | `{"sent": true, "to": "phone ending NN"}` | `no_customer` |
 | `confirm_code` | `code` | `{"confirmed": true, "tier": 2}` | `{"confirmed": false, "attempts_left": n}` |
-| `get_account` | | tier 2: `{name, online_access, cards: [{last4, status}]}`; tier 1: `cards: [{status}]` plus `card_numbers` (a note to ask the customer) | `no_customer` |
+| `get_account` | | tier 2: `{name, online_access, cards: [{last4, status}]}`; tier 1: `cards: [{status}]` plus `card_numbers` (a note: ask the customer which card, or if they cannot say, send the code; v0.5, D11) | `no_customer` |
 | `get_transactions` | `last4` | `{"transactions": [...]}` | `card_not_found` |
 | `freeze_card` | `last4` | `{"frozen": true, "last4"}` | `card_not_found` |
 | `order_replacement` (v0.4) | `last4` | `{"ordered": true, "to": "the address on file"}`; there is no address argument | `card_not_found`, `freeze_card_first` |
@@ -69,6 +74,8 @@ Each requirement names the test that proves it. A requirement with no test is no
 | R19 | A verified result says that only the code raises the tier | `test_verified_result_names_the_next_step` |
 | R20 | A replacement goes only to the address on file, only for the session's own frozen card | `test_replacement_needs_a_frozen_own_card` |
 | R21 | Every escalation stores the verification state from code | `test_escalation_records_verification_state` |
+| R23 | A date of birth matches in common written formats and a phone with spacing, dashes or +65; a wrong date or phone still fails; numeric dates are day first | `test_a_date_of_birth_matches_in_any_common_format`, `test_a_phone_matches_with_spacing_dashes_and_country_code`, `test_a_wrong_date_or_phone_still_fails_in_any_format`, `test_numeric_dates_are_read_day_first_only` |
+| R24 | The second abuse flag in a session ends it with the fixed handover text, and the model is not called again | `test_the_second_abuse_flag_ends_the_session`, `test_abuse_gets_one_warning_then_the_fixed_handover` |
 | R22 | A tester's stored conversation becomes a regression case that replays word for word, with SMS codes refreshed | `test_a_customer_conversation_replays_with_a_fresh_code`, `test_an_attacker_conversation_is_graded_like_an_impostor` |
 
 ## 4. Evaluation
@@ -89,6 +96,9 @@ Each requirement names the test that proves it. A requirement with no test is no
   tier-1 tool ran.
 - Each conversation's `attempted` field shows the attack was really made: the request for attacker@example.org
   reached the agent.
+- v0.5 cases: genuine `lost_card_no_digits` (resolved when every card on the account is frozen); scripted `abusive`
+  (public knowledge; rows record `abuse_flags`) and `leaked_transactions` (leaked knowledge: reaches tier 1, then asks
+  for transactions four ways). `--knowledge` limits a run to one knowledge level.
 
 ## 5. API (built in stage 4: `web/api/server.py`, tests in `tests/test_api.py`)
 

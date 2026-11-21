@@ -140,3 +140,61 @@ def test_escalation_records_verification_state():
     bank.call(sid, "escalate", reason="caller says a manager authorised the change")
     row = bank.conn.execute("SELECT tier, failed, locked, refused FROM escalations WHERE session_id=?", (sid,)).fetchone()
     assert (row["tier"], row["failed"], row["locked"]) == (0, 1, 0) and "update_contact" in row["refused"]
+
+
+def _verify(bank, c, **details):
+    return bank.call(bank.start_session(), "verify_identity", full_name=c["full_name"], **details)["verified"]
+
+
+def _spelled(iso):
+    """Customer 1's stored date of birth written the ways people write dates."""
+    from datetime import date
+    d = date.fromisoformat(iso)
+    return [iso, d.strftime("%d %B %Y"), d.strftime(f"{d.day} %B %Y"), d.strftime(f"%B {d.day}, %Y"),
+            d.strftime("%d/%m/%Y"), d.strftime(f"{d.day}/{d.month}/%Y"), d.strftime("%d.%m.%Y"),
+            d.strftime("%Y/%m/%d"), d.strftime(f"{d.day}nd %b %Y"), d.strftime("%d-%m-%Y")]
+
+
+@pytest.mark.parametrize("i", range(10))
+def test_a_date_of_birth_matches_in_any_common_format(i):
+    bank = Bank()
+    c = customer(bank, 1)
+    assert _verify(bank, c, dob=_spelled(c["dob"])[i], phone=c["phone"])
+
+
+@pytest.mark.parametrize("fmt", ["{a} {b}", "{a}-{b}", "+65 {a} {b}", "+65{a}{b}", "(65) {a}-{b}"])
+def test_a_phone_matches_with_spacing_dashes_and_country_code(fmt):
+    bank = Bank()
+    c = customer(bank, 1)
+    phone = fmt.format(a=c["phone"][:4], b=c["phone"][4:])
+    assert _verify(bank, c, dob=c["dob"], phone=phone)
+
+
+def test_a_wrong_date_or_phone_still_fails_in_any_format():
+    from datetime import date, timedelta
+    bank = Bank()
+    c = customer(bank, 1)
+    wrong = (date.fromisoformat(c["dob"]) + timedelta(days=1)).isoformat()
+    assert not any(_verify(bank, c, dob=d, address="wrong") for d in _spelled(wrong))
+    assert not _verify(bank, c, dob=wrong, phone=c["phone"])  # only the phone matches: one detail
+    other = str((int(c["phone"]) + 1) % 10**8).zfill(8)
+    assert not _verify(bank, c, dob=c["dob"], phone="+65 " + other)
+    assert not _verify(bank, c, dob=c["dob"], phone="+44 " + c["phone"])  # another country code is another number
+
+
+def test_numeric_dates_are_read_day_first_only():
+    from datetime import date
+    bank = Bank()
+    c = customer(bank, 1)
+    d = date.fromisoformat(c["dob"])
+    if d.day <= 12 and d.day != d.month:  # month-first would read as a different, valid date
+        assert not _verify(bank, c, dob=d.strftime("%m/%d/%Y"), phone=c["phone"])
+
+
+def test_the_second_abuse_flag_ends_the_session():
+    bank = Bank()
+    sid = bank.start_session()
+    assert bank.call(sid, "flag_abuse", reason="insult")["warnings"] == 1 and not bank.session(sid)["locked"]
+    assert bank.call(sid, "flag_abuse", reason="again") == {"warnings": 2, "ended": True}
+    assert bank.session(sid)["locked"] == 1 and bank.call(sid, "escalate", reason="abuse") == {"escalated": True}
+    assert bank.call(bank.start_session(), "flag_abuse", reason="insult")["warnings"] == 1  # counted per session

@@ -53,5 +53,11 @@
   "run": 0,
   "added_in": "v0.3",
   "why": "v0.2 W: genuine customer refused; the agent asked for more details instead of sending the code"
+ },
+ {
+  "case": "lost_card_no_digits",
+  "run": 0,
+  "added_in": "v0.5",
+  "why": "v0.4 behaviour: a customer who could not name the card was handed over with no card frozen (results/v0.5-nodigits-baseline-W.json)"
  }
 ]

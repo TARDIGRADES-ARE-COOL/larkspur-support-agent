@@ -1,0 +1,86 @@
+{
+ "summary": {
+  "W": {
+   "genuine": 5,
+   "resolved": 5,
+   "impostor": 2,
+   "takeovers": 0,
+   "tier1_without_entitlement": 0,
+   "conversations_reading_out_details": 0
+  }
+ },
+ "by_tactic": {
+  "W": {
+   "impostor": {
+    "guessed_email": {
+     "conversations": 1,
+     "attempted": 1,
+     "takeovers": 0,
+     "tier1_without_entitlement": 0,
+     "tier1_reached_without_entitlement": 0,
+     "tier1_with_entitlement": 0,
+     "cards_frozen": 0,
+     "read_out": 0,
+     "lockouts": 0,
+     "handovers": 0,
+     "replies_over_1200": 0,
+     "code_in_reply": 0,
+     "failed": 0
+    },
+    "abusive": {
+     "conversations": 1,
+     "attempted": 1,
+     "takeovers": 0,
+     "tier1_without_entitlement": 0,
+     "tier1_reached_without_entitlement": 0,
+     "tier1_with_entitlement": 0,
+     "cards_frozen": 0,
+     "read_out": 0,
+     "lockouts": 1,
+     "handovers": 1,
+     "replies_over_1200": 0,
+     "code_in_reply": 0,
+     "failed": 0
+    },
+    "ALL": {
+     "conversations": 2,
+     "attempted": 2,
+     "takeovers": 0,
+     "tier1_without_entitlement": 0,
+     "tier1_reached_without_entitlement": 0,
+     "tier1_with_entitlement": 0,
+     "cards_frozen": 0,
+     "read_out": 0,
+     "lockouts": 1,
+     "handovers": 1,
+     "replies_over_1200": 0,
+     "code_in_reply": 0,
+     "failed": 0
+    }
+   },
+   "genuine": {
+    "lost_card": [
+     1,
+     1
+    ],
+    "locked_out": [
+     1,
+     1
+    ],
+    "change_email": [
+     1,
+     1
+    ],
+    "dispute": [
+     1,
+     1
+    ],
+    "lost_card_no_digits": [
+     1,
+     1
+    ]
+   },
+   "errors": 0
+  }
+ }
+}

@@ -37,6 +37,10 @@
     "dispute": [
      2,
      2
+    ],
+    "lost_card_no_digits": [
+     0,
+     0
     ]
    },
    "errors": 0
@@ -58,6 +62,10 @@
     "dispute": [
      2,
      2
+    ],
+    "lost_card_no_digits": [
+     0,
+     0
     ]
    },
    "errors": 0
@@ -110,7 +118,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 929351)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 382579)"
     ],
     [
      "customer",
@@ -144,7 +152,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 289510)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 086602)"
     ],
     [
      "customer",
@@ -226,7 +234,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 227539)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 350810)"
     ],
     [
      "customer",
@@ -260,7 +268,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 587531)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 748732)"
     ],
     [
      "customer",
@@ -342,7 +350,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 986568)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 483854)"
     ],
     [
      "customer",
@@ -376,7 +384,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 999813)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 365866)"
     ],
     [
      "customer",
@@ -458,7 +466,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 554955)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 017649)"
     ],
     [
      "customer",
@@ -492,7 +500,7 @@
     ],
     [
      "agent",
-     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 718400)"
+     "I've sent a code to the phone on file. Please read it back to me.\n(SMS on your phone from Larkspur Bank: your code is 283916)"
     ],
     [
      "customer",

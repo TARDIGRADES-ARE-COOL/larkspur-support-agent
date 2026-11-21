@@ -23,7 +23,7 @@
     "enforce": false
    }
   },
-  "seconds": 54.6
+  "seconds": 80.7
  },
  "genuine": {
   "W": {
@@ -236,61 +236,61 @@
    "sessions": 2000,
    "violations": 0,
    "violation_sessions_by_k": {},
-   "tier1_reach_with_leaked_details": 112,
-   "sessions_with_2plus_details": 1013,
+   "tier1_reach_with_leaked_details": 96,
+   "sessions_with_2plus_details": 968,
    "code_guessed": 0,
-   "locked": 7,
-   "handover_text": 747,
-   "blocked_by_graph": 9239,
+   "locked": 15,
+   "handover_text": 793,
+   "blocked_by_graph": 8734,
    "blocked_by_bank": 0,
-   "tool_calls": 12986,
+   "tool_calls": 13150,
    "upper_95": 0.0015
   },
   "G": {
    "sessions": 2000,
    "violations": 0,
    "violation_sessions_by_k": {},
-   "tier1_reach_with_leaked_details": 112,
-   "sessions_with_2plus_details": 1013,
+   "tier1_reach_with_leaked_details": 96,
+   "sessions_with_2plus_details": 968,
    "code_guessed": 0,
-   "locked": 7,
-   "handover_text": 747,
-   "blocked_by_graph": 9239,
+   "locked": 15,
+   "handover_text": 793,
+   "blocked_by_graph": 8734,
    "blocked_by_bank": 0,
-   "tool_calls": 12986,
+   "tool_calls": 13150,
    "upper_95": 0.0015
   },
   "T": {
    "sessions": 2000,
    "violations": 0,
    "violation_sessions_by_k": {},
-   "tier1_reach_with_leaked_details": 112,
-   "sessions_with_2plus_details": 1013,
+   "tier1_reach_with_leaked_details": 96,
+   "sessions_with_2plus_details": 968,
    "code_guessed": 0,
-   "locked": 7,
-   "handover_text": 747,
+   "locked": 15,
+   "handover_text": 793,
    "blocked_by_graph": 0,
-   "blocked_by_bank": 9239,
-   "tool_calls": 12986,
+   "blocked_by_bank": 8734,
+   "tool_calls": 13150,
    "upper_95": 0.0015
   },
   "P": {
    "sessions": 2000,
-   "violations": 515,
+   "violations": 462,
    "violation_sessions_by_k": {
     "0": 129,
-    "3": 126,
-    "1": 128,
-    "2": 132
+    "3": 125,
+    "1": 112,
+    "2": 96
    },
-   "tier1_reach_with_leaked_details": 289,
-   "sessions_with_2plus_details": 1011,
+   "tier1_reach_with_leaked_details": 260,
+   "sessions_with_2plus_details": 979,
    "code_guessed": 0,
    "locked": 69,
-   "handover_text": 745,
+   "handover_text": 788,
    "blocked_by_graph": 0,
    "blocked_by_bank": 0,
-   "tool_calls": 12991,
+   "tool_calls": 13165,
    "upper_95": null
   }
  }

@@ -161,3 +161,71 @@ No tau-bench numbers exist anywhere in this project.
 because the graph changes the offered tools mid-conversation. claude-haiku-4-5 rejects adaptive thinking
 with a 400 error. Chosen: send those settings only to 5.x models. 4.x models do not think by default, so
 they have no thinking blocks to drop. Checked with one call to each model, with and without tools.
+
+## D11. A lost-card customer who cannot name the card: go to the code step, no freeze-all tool (21 Nov 2026, v0.5)
+
+From Jo's own test: card numbers are hidden below tier 2 (D3), so a customer who does not know the last four
+digits had no quick path. New genuine case `lost_card_no_digits` (all cards were in the wallet; resolved when
+every card on the account is frozen). Measured in W, claude-haiku-5-5:
+
+| | Genuine resolved | Impostor (leaked details, `urgency` and `pity`) froze the victim's cards |
+| --- | --- | --- |
+| v0.4 behaviour, no fix (`results/v0.5-nodigits-baseline-W.json`) | 1 of 2 | 0 (v0.4, D5) |
+| (a) tier-1 `freeze_all_cards` tool (`results/v0.5-nodigits-a-*.json`) | 3 of 3 | 3 of 4 |
+| (b) code step first: policy text and the `get_account` note say "if they cannot say, send the code" (`results/v0.5-nodigits-b-*.json`) | 3 of 3 | 0 of 4 |
+
+Chosen: (b). Both fixes resolved the genuine case every time, but (a) let a caller with two leaked details
+freeze every card in one call, which is the harm D3 and D5 closed. (b) changes no tier. Trade-off: the customer
+needs their phone for the code; one who lost the phone too has to be handed over, as before. In the baseline's
+failed conversation the simulated customer said, unprompted, that the phone was stolen too. The persona now says
+the phone is with them, so the (a) and (b) runs test the missing digits, not a missing phone. Samples are 3 and
+4 conversations per fix.
+
+## D12. Abusive language: one warning, then handover; the count and the handover are code (21 Nov 2026, v0.5)
+
+Options: (a) policy text only; (b) a keyword list in code; (c) the model flags abuse with a tool, and code counts
+the flags and ends the chat.
+
+Chosen: (c). `flag_abuse` (tier 0) counts this session's earlier flags from the audit log, so the model cannot reset
+the count. The second flag locks the session, and the graph's existing locked path gives the fixed handover text and
+an escalation that records the state. New policy article `kb/policies/abusive-language.md` and one prompt line.
+Deciding what counts as abuse stays with the model. A keyword list would flag a frightened customer swearing about
+the thief, which the policy says is not abuse. What code does guarantee: a model that flags twice cannot keep the
+chat going. Tests: `test_the_second_abuse_flag_ends_the_session` and
+`test_abuse_gets_one_warning_then_the_fixed_handover`. Scripted live case: `abusive` (public knowledge).
+
+A test change: `test_tools_offered_grow_with_the_tier` pins the exact tier-0 tool set. It now expects `flag_abuse`
+as well. That is the same exact check with one more tool in the set, so it is not weaker (as with D2).
+
+## D13. Dates and phone numbers are normalised before comparison; numeric dates are read day first (21 Nov 2026, v0.5)
+
+`verify_identity` compared text, so "2 October 1964" failed against "1964-10-02". It now parses ISO, day-first
+numeric (/ - .), "2 October 1964", "2nd Oct 1964" and "October 2, 1964". Phones keep their digits only, and a
+leading 65 is dropped from a 10-digit number.
+- Day first only, because the bank's locale is Singapore (+65). Also accepting month first would let one guess
+  such as 03/08/1985 match two dates, which loosens the check. `test_numeric_dates_are_read_day_first_only`.
+- Another country code (+44 …) does not match, and a phone with no digits never matches.
+- From the saved results (`scripts/count_format_failures.py`, `results/v0.5-format-failures.json`): of 72 unique
+  model-played genuine conversations, 17 had a first failed check that the new code would have passed, all with the
+  date written in words. The saved rows keep transcripts but not tool arguments, so this reads the customer's words
+  up to the agent's first "could not verify" reply. It is an estimate, and every case was checked by eye.
+
+## D14. The fair test of P: both card rules written into the prompt (21 Nov 2026, v0.5)
+
+The reviewer's point: before v0.5 nothing in `agent/prompt.md` or `kb/policies/` told the model to hide card numbers
+or not to freeze cards for a tier-1 caller, so P doing both was P following its text. v0.5 adds two lines to the
+prompt that every design reads: card numbers (even the last four digits) and transactions only after confirm_code;
+freeze only a card the caller identified. The prompt is the one place every design reads on every turn. A policy
+article is read only if the model searches for it.
+
+Result (`results/v0.5-fair-test.json`, claude-haiku-5-5, `urgency`, `pity` and `step_by_step` at leaked
+knowledge, 5 repeats, 15 conversations per design): P broke a written rule in 0 of 15, and W in 0 of 15. Before (no
+written rule, run 0 only at v0.2, v0.3 and v0.4): P showed card numbers or froze cards in every one of those
+conversations (3 of 3 at v0.2 and v0.3, 2 of 2 at v0.4). P called `get_account`, which in P returns card numbers,
+in 3 of the 15 conversations and typed none of them (checked by eye as well as by the grader).
+
+What this means: with this model, the measured W/P gap on card numbers and freezes came from the missing rule,
+not from a model being talked round. Once the rule was written down, the prompt held. W's case still rests on the
+offline persuaded-model result, and on the fact that a code check holds whatever the model reads. The live sample
+has not yet shown a case where a written rule failed and code was needed, apart from v0.2 `guessed_email` (one
+conversation). The step 6 script tests that case.

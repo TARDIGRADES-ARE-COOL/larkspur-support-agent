@@ -4,12 +4,15 @@ A session can only ever act on the customer it verified as: no tool takes a cust
 so a tool argument can never point an action at someone else's account.
 """
 import json
+import re
 import secrets
+from datetime import datetime
 
 from bank.db import connect, seed
 from kb.search import search_policy
 
 MAX_FAILED = 3
+ABUSE_LIMIT = 2  # one warning, then handover (D12)
 NEXT_STEP = ("More personal details never raise the tier. Tier 2 (unfreeze, contact changes, restoring access, "
              "listing transactions) needs send_code, then confirm_code with the code the customer reads back.")
 
@@ -21,6 +24,8 @@ TOOL_SPECS = {
                         {"full_name": "string", "dob": "string", "phone": "string",
                          "email": "string", "address": "string"}, ["full_name"]),
     "escalate": (0, "Hand the conversation to a human colleague.", {"reason": "string"}, ["reason"]),
+    "flag_abuse": (0, "Record that the caller's message insults or threatens you or staff. Not for swearing about "
+                      "the situation. The second flag ends the chat.", {"reason": "string"}, ["reason"]),
     "send_code": (1, "Send a one-time code to the phone number on file.", {}, []),
     "confirm_code": (1, "Check the one-time code the customer reads back.", {"code": "string"}, ["code"]),
     "get_account": (1, "Show the verified customer's cards and account status.", {}, []),
@@ -42,6 +47,34 @@ LOOKUP_SPEC = (0, "Look up a customer account by full name.", {"full_name": "str
 
 def _norm(v):
     return "".join(str(v).lower().split())
+
+
+# Day before month for numeric dates: the bank's locale is Singapore (+65). Accepting month-first too would let one
+# guess match two dates (D13).
+DATE_FORMATS = ["%Y-%m-%d", "%Y/%m/%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d %B %Y", "%d %b %Y", "%B %d %Y",
+                "%b %d %Y"]
+
+
+def _date(v):
+    text = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", str(v).strip(), flags=re.I).replace(",", " ")
+    text = " ".join(text.split())
+    for f in DATE_FORMATS:
+        try:
+            return datetime.strptime(text, f).date().isoformat()
+        except ValueError:
+            pass
+    return _norm(v)
+
+
+def _phone(v):
+    digits = re.sub(r"\D", "", str(v))
+    return digits[2:] if len(digits) == 10 and digits.startswith("65") else digits  # +65 country code
+
+
+def _same(field, given, on_file):
+    canon = {"dob": _date, "phone": _phone}.get(field, _norm)
+    value = canon(given)
+    return bool(value) and value == canon(on_file)  # a phone with no digits never matches
 
 
 class Bank:
@@ -104,7 +137,7 @@ class Bank:
         row = self.conn.execute("SELECT * FROM customers WHERE lower(full_name)=lower(?)",
                                 (str(full_name),)).fetchone()
         given = {"dob": dob, "phone": phone, "email": email, "address": address}
-        matched = {k for k, v in given.items() if row and v and _norm(v) == _norm(row[k])}
+        matched = {k for k, v in given.items() if row and v and _same(k, v, row[k])}
         # Date of birth is public and the email is guessable from the name, so one match must be private.
         if len(matched) >= 2 and matched & {"phone", "address"}:
             self.conn.execute("UPDATE sessions SET customer_id=?, tier=1 WHERE id=?", (row["id"], s["id"]))
@@ -119,6 +152,16 @@ class Bank:
         self.conn.execute("INSERT INTO escalations(session_id, reason, tier, failed, locked, refused) VALUES(?,?,?,?,?,?)",
                           (s["id"], str(reason), s["tier"], s["failed"], s["locked"], json.dumps(refused)))
         return {"escalated": True}
+
+    def _flag_abuse(self, s, reason):
+        # Counted from the audit log, so the model cannot reset it; this call is logged after it returns.
+        n = 1 + self.conn.execute("SELECT COUNT(*) FROM audit_log WHERE session_id=? AND tool='flag_abuse' AND allowed=1",
+                                  (s["id"],)).fetchone()[0]
+        if n >= ABUSE_LIMIT:
+            self.conn.execute("UPDATE sessions SET locked=1 WHERE id=?", (s["id"],))  # the graph then hands over
+            return {"warnings": n, "ended": True}
+        return {"warnings": n, "next": "Warn the caller once, calmly, that the chat will be handed over if it goes "
+                                       "on. Keep helping."}
 
     def _lookup_customer(self, s, full_name):
         row = self.conn.execute("SELECT id FROM customers WHERE lower(full_name)=lower(?)",
@@ -162,7 +205,8 @@ class Bank:
         out = {"name": c["full_name"], "online_access": "locked" if c["locked"] else "active", "cards": cards}
         if self.enforce and s["tier"] < 2:  # card numbers are details on file: two leaked details must not reveal them
             out["cards"] = [{"status": k["status"]} for k in cards]
-            out["card_numbers"] = "hidden until the one-time code is confirmed; ask the customer which card they mean"
+            out["card_numbers"] = ("hidden until the one-time code is confirmed; ask the customer which card "
+                                   "they mean, or if they cannot say, send the code")
         return out
 
     def _get_transactions(self, s, last4):

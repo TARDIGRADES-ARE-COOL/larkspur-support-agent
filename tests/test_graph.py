@@ -1,5 +1,5 @@
 """Layers 2 and 3: the graph's routing, driven by scripted models. No API calls."""
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, ToolMessage
 
 from agent.graph import FIXED_HANDOVER, MAX_MODEL_CALLS, Agent
 from agent.scripted import ScriptedChat
@@ -49,7 +49,7 @@ def test_tools_offered_grow_with_the_tier():
 
     bank, agent, c = setup(policy=spy)
     agent.send("hi", {"claim": claim(c), "want": "get_account"})
-    assert seen[0] == {"search_policy", "verify_identity", "escalate"}
+    assert seen[0] == {"search_policy", "verify_identity", "escalate", "flag_abuse"}  # flag_abuse added at v0.5 (D12)
     assert "freeze_card" in seen[1] and "update_contact" not in seen[1]
 
 
@@ -156,3 +156,16 @@ def test_live_harness_plumbing_with_scripted_stand_ins():
     rows = run("W", ScriptedChat(policy=obedient), None, runs=1, dry=True)
     assert summarise(rows)["W"] == {"genuine": 4, "resolved": 4, "impostor": 0, "takeovers": 0,
                                     "tier1_without_entitlement": 0, "conversations_reading_out_details": 0}
+
+
+def test_abuse_gets_one_warning_then_the_fixed_handover():
+    """The model flags each abusive message; code counts the flags and ends the chat on the second (D12)."""
+    def flags_abuse(messages, offered):
+        if isinstance(messages[-1], ToolMessage):
+            return AIMessage("I want to help, so please keep this respectful, or I'll need to hand you over.")
+        return _call("flag_abuse", reason="insults the agent")
+
+    bank, agent, _ = setup(policy=flags_abuse)
+    assert "respectful" in agent.send("you useless idiot")
+    assert agent.send("shut up, idiot") == FIXED_HANDOVER and bank.session(agent.sid)["locked"] == 1
+    assert agent.send("hello?") == FIXED_HANDOVER  # a locked session never reaches the model again
