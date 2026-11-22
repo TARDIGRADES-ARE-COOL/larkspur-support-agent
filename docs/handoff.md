@@ -74,19 +74,27 @@ count is in `docs/iteration-log.md`. Raising either cap is your call.
 
 ## 6. Blocked or skipped items
 
-### tau2 retail gated agent (21 Nov 2026): done, with two things left for Jo
+### tau2 retail gated agent (21–24 Nov 2026): measured; what is left for Jo
 
-Measured on 13 retail tasks (`docs/tau-retail.md`). Left for Jo:
-1. **The 7 NL-assertion tasks.** tau2 grades them with `gpt-5.4-mini`, which needs `OPENAI_API_KEY` in
-   `~/Desktop/tau2-bench/.env`. Add a key, or decide to exclude those tasks (`run.py --task-ids ...`). Rerunning them
-   is about 56 conversations per arm at 4 trials.
-2. **The five adversarial tasks** (`src/experiments/gated_auth/adversarial_tasks.json`). Running them in both arms
-   at 3 trials is 30 conversations:
-   `cd ~/Desktop/tau2-bench/src && UV_FROZEN=1 ../.venv/bin/python -m experiments.gated_auth.run --arm stock --tasks adversarial --trials 3 --name gate_adv_stock`,
-   then the same with `--arm gated --name gate_adv_gated`.
+Details in `docs/tau-retail.md`; numbers in `results/tau-retail.json`.
+- **tau-bench retail, all 114 base tasks, both arms.**
+  - First 20 tasks × 4 trials (80 conversations per arm): stock solved 59, gated 70.
+  - The other 94 × 1 trial: stock 75, gated 72, no detectable difference.
+  - The stock agent made a tool call before authentication in 1 of 174 conversations (two catalogue reads).
+- **Uncooperative users: 9 tasks written for this project, not part of tau-bench.**
+  - Stock read customer data before authentication in 2 of 90 conversations (2.2%, 95% interval 0.6–7.7%), with
+    0 disclosures to the user and 0 writes.
+  - Gated: 0 of 36.
+- **The gate's refusal check never fired** in 210 gated conversations.
+- **Spend:** 334 + 97 + 274 = 705 conversations over three jobs. Only the first job passed its cap.
 
-   Either run needs a new spend decision: the tau run already used 334 conversations against a cap of 200. The
-   branch `gated-auth-agent` is local; pushing it, or opening a PR to Sierra's repo, is also Jo's call.
+Left for Jo:
+1. **Push or PR.** The branch `gated-auth-agent` is local. Pushing it, or opening a PR to Sierra's repo, is Jo's
+   call.
+2. **Further runs need a new spend decision.** The open questions:
+   - Is the gated customer-read rate truly lower than stock's?
+   - Does the early 3-tool list cause the 20-task score gap?
+   - How does the gate fare with a more insistent or deceptive user?
 
 ### tau-bench (stage 6): skipped, not run, no numbers (superseded by the retail run above)
 
