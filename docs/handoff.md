@@ -74,7 +74,7 @@ count is in `docs/iteration-log.md`. Raising either cap is your call.
 
 ## 6. Blocked or skipped items
 
-### tau2 retail gated agent (21–24 Nov 2026): measured; what is left for Jo
+### tau2 retail gated agent (21 and 23 Nov 2026): measured; what is left for Jo
 
 Details in `docs/tau-retail.md`; numbers in `results/tau-retail.json`.
 - **tau-bench retail, all 114 base tasks, both arms.**
