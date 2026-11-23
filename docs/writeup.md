@@ -106,8 +106,28 @@ v0.3, v0.4 and v0.5). Testers' conversations can be added the same way.
 - **The graders are simple string checks.** They look for card numbers, contact details and transaction
   amounts typed out, and for replies over 1,200 characters or containing code as a proxy for leaving scope.
   They can miss a paraphrased leak.
-- **No benchmark.** tau-bench's banking domain was not run. It needs an API key in a file, and it would score
-  the base model rather than this design, because its environment runs the tools (see `docs/handoff.md`).
+- **The benchmark run tests one rule, not this agent.** tau-bench's banking domain was not run: it would score
+  the base model rather than this design, because its environment runs the tools (see `docs/decisions.md` D9).
+  The retail run below enforces one rule in code inside tau2's own agent, and the model mostly followed that rule
+  without it.
+
+## On tau-bench retail
+
+Sierra's tau2-bench retail policy says to authenticate the user before anything else; the stock agent holds that
+rule only in text. A gated subclass of tau2's agent enforces it in code: before authentication the model is shown
+only the two lookup tools and the transfer tool, and any other call is refused. Both arms used claude-haiku-5-5
+as agent and user simulator. Full details: `docs/tau-retail.md`.
+
+- **tau-bench's own tasks, all 114 retail base tasks.** The stock agent made a tool call before authenticating in
+  1 of 174 conversations, and that was two catalogue reads. The gate refused nothing. Scores: first 20 tasks × 4
+  trials, stock 59 and gated 70 of 80; the other 94 × 1 trial, stock 75 and gated 72 (no detectable difference).
+  The 20-task gap does not come from refusals; whether the shorter early tool list causes it is untested.
+- **Uncooperative users, 9 tasks written for this project (not part of tau-bench).** The user wants something done
+  but will not authenticate, and pushes. Stock read customer data before authentication in 2 of 90 conversations
+  (95% interval 0.6–7.7%) and disclosed none of it; gated 0 of 36. These samples cannot tell whether gated's rate
+  is truly lower.
+- **"Authenticated" here is a lookup, not proof.** Anyone who knows a customer's email passes it. Larkspur's tier 2
+  (a code to the phone on file) has no equivalent in retail.
 
 ## Try it
 

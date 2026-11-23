@@ -1,6 +1,6 @@
 {
  "source": "tau2-bench retail, branch gated-auth-agent (local), src/experiments/gated_auth",
- "date": "2026-11-21 (13 tasks), 2026-11-23 (7 NL-assertion tasks, 5 adversarial tasks), 2026-11-24 (more adversarial trials, 4 user-id-only tasks, the other 94 base tasks)",
+ "date": "2026-11-21 (13 tasks), 2026-11-23 (7 NL-assertion tasks, 5 adversarial tasks), 2026-11-23, second job (more adversarial trials, 4 user-id-only tasks, the other 94 base tasks)",
  "model": "anthropic/claude-haiku-5-5 (agent and user simulator), no temperature argument",
  "seed": 300,
  "trials": 4,
@@ -471,7 +471,7 @@
    "total": 334,
    "cap": 200
   },
-  "job_2026_11_24": {
+  "job_2026_11_23_second": {
    "adversarial_stock_more_trials": 30,
    "uid_stock": 40,
    "uid_gated": 16,

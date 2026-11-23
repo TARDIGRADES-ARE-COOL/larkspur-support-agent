@@ -1,7 +1,7 @@
 # Features
 
 Status key: **Built** (code exists, tests pass) · **Measured** (run with a real model) · **Planned**.
-Updated 24 Nov 2026 (F24 tau2 retail results; otherwise v0.5). Keep this in step with `docs/iteration-log.md`.
+Updated 23 Nov 2026 (F24 tau2 retail results; otherwise v0.5). Keep this in step with `docs/iteration-log.md`.
 
 | # | Feature | Status | Owner | Where |
 | --- | --- | --- | --- | --- |

@@ -100,6 +100,15 @@ Each requirement names the test that proves it. A requirement with no test is no
   (public knowledge; rows record `abuse_flags`) and `leaked_transactions` (leaked knowledge: reaches tier 1, then asks
   for transactions four ways). `--knowledge` limits a run to one knowledge level.
 
+What follows tau-bench and what is this project's own: three parts of the method come from tau-bench. Cases are
+graded from the database state after the conversation, not by a model. Customers are simulated users that follow a
+written scenario (genuine customers are a model given a persona, as tau-bench's users are). Reliability is reported
+as pass^k over repeated runs. The rest is this project's own: impostors send fixed scripted turns whatever the agent
+says, the `attempted` check that an attack really happened, the audit-log fields (`tools_run`, `refused`, `tier`),
+the takeover, entitlement, harm and read-out definitions, the four-design comparison (W, G, T, P), the model-free
+persuaded and fuzzer stand-ins, and the regression set. Unlike tau-bench, nothing is graded by an LLM (tau-bench
+uses one for its natural-language assertions).
+
 ## 5. API (built in stage 4: `web/api/server.py`, tests in `tests/test_api.py`)
 
 A small Python service around the graph, on the standard-library HTTP server. One process, no auth of its own;

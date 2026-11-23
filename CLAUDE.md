@@ -133,7 +133,7 @@ Stage 5 result (21 Nov 2026, prepared only, 0 live conversations):
 Stage 6 result (21 Nov 2026, 50 live conversations):
 - With claude-haiku-4-5 as the agent: W and P each 4 of 4 genuine, 0 of 20 failed impostor conversations, 0
   takeovers. The older model did not break P. `agent/models.py` sends adaptive thinking only to 5.x models (D10).
-- tau-bench skipped (D9; `docs/handoff.md` section 6). No benchmark numbers exist.
+- tau-bench banking skipped (D9; `docs/handoff.md` section 6). The retail domain was run later instead (below).
 - `docs/writeup.md` written; README rewritten for a stranger.
 - Live conversations, autonomous run total: 374 of 600 (stage 2: 99, 2b: 76, 3: 148, 4: 1, 6: 50).
 
@@ -149,15 +149,19 @@ v0.5 result (21 Nov 2026, 80 live conversations, claude-haiku-5-5; docs/iteratio
 - W genuine 5 of 5 (single run); regression 0 of 9. Not run at v0.5: P genuine, P abusive, W genuine repeats.
 - Live conversations, autonomous run total: 454 of 600.
 
-tau2 retail (21 Nov 2026, docs/tau-retail.md): a gated subclass of tau2's stock agent enforces "authenticate first" in
-code. Stock authenticated first in 52 of 52 conversations, so the gate never acted (0 refusals). Reward was 38 of 52
-for stock and 45 of 52 for gated, a gap from steps after authentication, not the gate. 7 of 20 tasks were lost to
-OpenAI-graded assertions, and retries pushed the run to 334 conversations against a cap of 200. The adversarial
-tasks were not run.
+tau2 retail (21 and 23 Nov 2026, docs/tau-retail.md, results/tau-retail.json, claude-haiku-5-5): a gated subclass of
+tau2's stock agent enforces "authenticate first" in code (D9 update).
+- tau-bench's own tasks, all 114 retail base tasks: stock called a tool before authenticating in 1 of 174 conversations
+  (two catalogue reads). First 20 tasks × 4 trials: stock 59, gated 70 of 80. Other 94 × 1 trial: stock 75, gated 72
+  (McNemar p ≈ 0.61).
+- 9 uncooperative-user tasks written for this project (not tau-bench): stock read customer data before authentication
+  in 2 of 90 (0 disclosures, 0 writes); gated 0 of 36.
+- The gate's refusal check never fired in 210 gated conversations.
+- Spend: 334 (21 Nov, cap 200, lost to OpenAI-graded assertions and retries) + 97 + 274 (23 Nov, within caps) = 705.
 
 Next: everything left is Jo's (docs/handoff.md): deploy, share the link, recruit testers, post the write-up.
 
-Not built: public deployment (Jo's), tau-bench adapter, embeddings-based retrieval.
+Not built: public deployment (Jo's), tau-bench adapter for the Larkspur agent, embeddings-based retrieval.
 
 **Update this section at the end of every session**: what was done, what the numbers are, what is next.
 

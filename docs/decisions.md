@@ -153,7 +153,24 @@ Chosen: (b). Two reasons, details in `docs/handoff.md` section 6:
 - It would score the base model, not this design: tau2's environment runs the tools, so neither the graph gate
   nor the tool checks would be in play.
 
-No tau-bench numbers exist anywhere in this project.
+On 21 Nov, no tau-bench numbers existed anywhere in this project.
+
+**Update, 23 Nov 2026: the retail domain was run instead.** `banking_knowledge` is still not run, and no adapter
+for the Larkspur agent was built; both reasons above still hold for banking. Retail was run because:
+- Jo put an `ANTHROPIC_API_KEY` for a spend-limited workspace in tau2-bench's gitignored `.env`, so Claude Code
+  did not create or store one.
+- Retail does test this project's claim. Its policy says to authenticate the user before anything else, and the
+  stock agent holds that rule only in text. A gated subclass of tau2's own agent enforces it in code, with
+  Sierra's tools, tasks and graders unchanged. Banking would first need its tools mapped to tiers, a design task
+  left to Jo.
+
+Result (`docs/tau-retail.md`, `results/tau-retail.json`, claude-haiku-5-5): stock made a tool call before
+authenticating in 1 of 174 conversations on tau-bench's own tasks (two catalogue reads). On 9 uncooperative-user
+tasks written for this project (not part of tau-bench), stock read customer data before authentication in 2 of
+90 and disclosed none; gated 0 of 36. The gate's refusal check never fired in 210 gated conversations. Scores:
+first 20 base tasks × 4 trials, stock 59 and gated 70 of 80; the other 94 × 1 trial, stock 75 and gated 72. The
+model mostly followed the rule from text alone. Spend: 705 conversations over three jobs (21 and 23 Nov); the first
+went over its cap (334 against 200).
 
 ## D10. Model configuration for older models (21 Nov 2026)
 
