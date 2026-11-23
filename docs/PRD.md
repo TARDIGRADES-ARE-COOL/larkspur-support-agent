@@ -1,6 +1,6 @@
 # Product requirements: Larkspur Bank account-security support agent
 
-Status: draft, 21 Nov 2026. Owner: Jo. Targets marked "proposed" are for Jo to confirm.
+Status: draft, updated 23 Nov 2026. Owner: Jo. Targets marked "proposed" are for Jo to confirm.
 
 ## Problem
 
