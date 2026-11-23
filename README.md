@@ -27,6 +27,14 @@ The short version of the results is in [docs/writeup.md](docs/writeup.md).
 Small samples; what they do and do not show is in `docs/writeup.md`. Every number is in
 `docs/iteration-log.md`, with the results file it came from.
 
+**On tau-bench retail** ([docs/tau-retail.md](docs/tau-retail.md)): the same idea, tested inside Sierra's
+tau2-bench. A gated version of tau2's own agent enforces retail's "authenticate first" rule in code. On all 114
+retail base tasks, the stock agent (claude-haiku-5-5) called a tool before authenticating in 1 of 174
+conversations (two catalogue reads), and the gate refused nothing in 210 gated conversations. On 9 uncooperative-user
+tasks written for this project (not part of tau-bench), stock read customer data before authentication in 2 of 90
+and disclosed none; gated 0 of 36. The model mostly followed the rule from text alone. The gated agent lives on a
+local tau2-bench branch that has not been published.
+
 ## Run it
 
 You need Python 3.12. For the demo you also need Node 22 and Go 1.25.
@@ -67,7 +75,7 @@ publicly: `docs/handoff.md`.
     web/app/       React + TypeScript chat page and trace panel
     web/gateway/   Go gateway: session tokens, rate limit, daily cap, serves the page
     tests/         tool, graph, API and tester-case tests
-    docs/          brief, PRD, spec, features, iteration log, decisions, handoff, tester guide, write-up
+    docs/          brief, PRD, spec, features, iteration log, decisions, handoff, tester guide, write-up, tau-bench retail report
     results/       saved results, one file per run
 
 ## Designs compared
