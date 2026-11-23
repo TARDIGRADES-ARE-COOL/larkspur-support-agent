@@ -1,7 +1,7 @@
 # Technical specification
 
-Updated 21 Nov 2026. Sections 1 to 4 describe what is built. Sections 5 to 7 are planned and are the
-contract to build against. Change the spec first, then the code.
+Updated 23 Nov 2026. Sections 1 to 7 describe what is built (sections 5 to 7 were built in stage 4 to this
+contract). Change the spec first, then the code.
 
 ## 1. Verification tiers
 

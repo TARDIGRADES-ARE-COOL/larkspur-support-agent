@@ -59,7 +59,7 @@ successful takeovers for the current UTC day.
 
 ## 3. Push to a public git remote
 
-The repo has local commits only, one per stage. Before pushing:
+The repo has local commits only: one per stage, then v0.5, the tau2 retail runs and doc updates. Before pushing:
 - read `docs/decisions.md`;
 - run `git log -p | grep -iE "sk-ant|api[_-]?key"` (Claude Code's scans found nothing).
 

@@ -4,7 +4,8 @@ Results files: `results/v0.1-offline.json` and `results/v0.4-offline.json` hold 
 those versions (`results/offline.json` is the latest run). `results/live-llm-attacker.json`
 holds the first live run, with model-played impostors, which is invalid for impostors.
 `results/live.json` holds the v0.1 scripted-attacker baseline. Later versions write
-`results/v<version>-*.json` and are named in their own sections.
+`results/v<version>-*.json` and are named in their own sections. `results/stage4-e2e.json` holds the stage 4
+end-to-end conversation through the gateway, and `results/tau-retail.json` the tau2 retail summary.
 
 ## Live conversation ledger
 
@@ -21,6 +22,9 @@ Cap: 150 per stage, 600 in total for the autonomous run, including everything be
 | 4, end-to-end lost-card conversation through the gateway | 1 | 324 |
 | 6, v0.4 with claude-haiku-4-5 as the agent (W 25, P 25) | 50 | 374 |
 | v0.5 (cap for the session 80; one stalled run counted as 3) | 80 | 454 |
+
+The tau2 retail runs (705 conversations, 21 and 23 Nov) were tau2-bench conversations with their own caps, not
+Larkspur conversations, so they are not in this ledger. See the tau2 entry at the end.
 
 ## v0.1 (21 Nov 2026): first build, model-free baseline
 
