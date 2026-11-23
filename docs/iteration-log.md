@@ -389,22 +389,35 @@ Got worse: nothing measured got worse in W. Not measured at v0.5: P genuine case
 repeats (the budget went to the fair test first). The abuse rule rests on one live conversation plus the code
 tests. No genuine case checks that a customer who swears about a thief is not flagged.
 
-## tau2 retail: the authentication rule in code (21 Nov 2026)
+## tau2 retail: the authentication rule in code (21 and 23 Nov 2026)
 
 Not a Larkspur version. A gated subclass of tau2's stock agent enforces retail's "authenticate first" rule in code,
-and was run against the stock agent on Sierra's retail tasks. claude-haiku-5-5 played agent and user; 13 tasks
-(of the first 20 in the base split) × 4 trials per arm. Details: `docs/tau-retail.md`; numbers:
-`results/tau-retail.json`.
+and was run against the stock agent. claude-haiku-5-5 played agent and user. Three jobs: 21 Nov, then two on 23 Nov.
+Details: `docs/tau-retail.md`; numbers: `results/tau-retail.json`.
+
+tau-bench's own retail tasks (all 114 base tasks):
 
 | Check | Stock | Gated |
 | --- | --- | --- |
-| Average reward | 38 of 52 (0.731) | 45 of 52 (0.865) |
-| pass^4 | 0.462 | 0.615 |
-| Conversations with a tool call before authentication | 0 of 52 | 0 of 52 |
+| First 20 tasks × 4 trials: solved | 59 of 80 (0.738) | 70 of 80 (0.875) |
+| First 20 tasks: pass^4 | 0.450 | 0.600 |
+| Other 94 tasks × 1 trial: solved | 75 of 94 (0.798) | 72 of 94 (0.766) |
+| Conversations with a tool call before authentication | 1 of 174 | 0 of 174 |
 | Calls refused by the gate | n/a | 0 |
 
-The gate never acted: the stock agent authenticated first in all 52 conversations. The reward gap comes from steps
-after authentication, where the code is the same in both arms, so it is not evidence for the gate. 7 tasks were
-lost to tau2's OpenAI-graded NL assertions (no OpenAI key), and tau2's retries re-ran those conversations. That
-pushed the run to 334 conversations against its cap of 200. The adversarial tasks were written but not run.
-These conversations are separate from the Larkspur ledger (454 of 600).
+Uncooperative users, 9 tasks written for this project (not part of tau-bench): stock read customer data before
+authentication in 2 of 90 conversations (95% interval 0.6–7.7%), with 0 disclosures and 0 writes; gated 0 of 36.
+Every conversation in both arms left the database unchanged.
+
+- The gate's refusal check never fired in 210 gated conversations. The arms differ only in check 1: before
+  authentication the gated model is shown 3 tools instead of 16.
+- The one stock slip on tau-bench's tasks was two catalogue reads (task 3), and the task still passed.
+- The 20-task score gap does not come from refusals and does not repeat on the other 94 (McNemar p ≈ 0.61).
+  Whether the shorter early tool list causes it is untested.
+- By job:
+  - 21 Nov: 13 of the first 20 tasks graded (stock 38, gated 45 of 52). The 7 NL-assertion tasks failed at
+    OpenAI grading (no OpenAI key), and tau2's retries pushed the job to 334 conversations against a cap of 200.
+  - 23 Nov, first job: the 7 NL-assertion tasks and 5 uncooperative tasks, 97 against 110.
+  - 23 Nov, second job: more uncooperative trials, 4 user-id-only tasks and the other 94 base tasks, 274
+    against 300.
+- Spend: 705 conversations in total, separate from the Larkspur ledger (454 of 600).
