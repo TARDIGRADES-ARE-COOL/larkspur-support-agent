@@ -179,16 +179,9 @@ Not built: public deployment (Jo's), tau-bench adapter for the Larkspur agent, e
 ## Where to start in a new session
 
 1. Run `python -m pytest -q`. If anything fails, stop and fix that first.
-2. Read `docs/iteration-log.md`.
-   - No live numbers for v0.1: you are in stage 2. Follow `CLAUDE_CODE_PROMPT.md`.
-   - Live numbers but no scripted-attacker results: stage 2b. Follow `CLAUDE_CODE_PROMPT_2B.md`.
-   - Live v0.1 numbers but fewer than three versions: stage 3. Summarise the failures by cause and
-     pick the fix yourself (autonomous mode) and record why in `docs/decisions.md`.
-   - Three versions logged and no `web/` code: stage 4. Build the API and the basic chat page, then
-     the trace panel, attempt counter and Go gateway to the spec in `docs/SPEC.md`.
-   - Otherwise ask Jo which stage he is on.
-3. In autonomous mode, continue from stage to stage in one session, running the self-check below and
-   updating the status section at the end of each stage. Follow `CLAUDE_CODE_PROMPT_AUTO.md`.
+2. Read `docs/iteration-log.md`. Stages 1 to 6 are built; what is left is Jo's, in `docs/handoff.md`.
+   New work (for example tester findings) is logged as a new version, one feature per branch.
+3. Run the self-check below and update the status section at the end of each session.
 
 ## Self-check before ending any session
 
