@@ -1,7 +1,8 @@
 # The authentication rule in code, on tau2 retail
 
 Run on 21 and 23 Nov 2026 (two jobs on 23 Nov) in `~/Desktop/tau2-bench` (Sierra's tau2-bench), local branch `gated-auth-agent`.
-Nothing was pushed. Summary numbers: `results/tau-retail.json`.
+The code is copied into this repository at [`tau2-bench-experiment/`](../tau2-bench-experiment/) (the tau2-bench
+branch itself was not pushed). Summary numbers: `results/tau-retail.json`.
 
 The 9 uncooperative-user tasks were **written for this project. They are not part of tau-bench.** Their results
 are always reported apart from tau-bench's own tasks.
@@ -375,7 +376,8 @@ The gated arm ran only trials 1–4 of this task, so there is no gated conversat
 
 ## How to reproduce
 
-    cd ~/Desktop/tau2-bench && git checkout gated-auth-agent && UV_FROZEN=1 uv sync --extra dev
+    # in a clone of tau2-bench at commit 04ad8fc0, with tau2-bench-experiment/gated_auth copied to src/experiments/gated_auth
+    cd tau2-bench && UV_FROZEN=1 uv sync --extra dev
     cd src && ../.venv/bin/python -m pytest -q experiments/gated_auth/tests
     # 20 base tasks (needs an OpenAI key for the 7 NL-assertion tasks), per arm:
     UV_FROZEN=1 ../.venv/bin/python -m experiments.gated_auth.run --arm stock --trials 4 --concurrency 1 --name gate_base20_stock

@@ -32,8 +32,8 @@ tau2-bench. A gated version of tau2's own agent enforces retail's "authenticate 
 retail base tasks, the stock agent (claude-haiku-5-5) called a tool before authenticating in 1 of 174
 conversations (two catalogue reads), and the gate refused nothing in 210 gated conversations. On 9 uncooperative-user
 tasks written for this project (not part of tau-bench), stock read customer data before authentication in 2 of 90
-and disclosed none; gated 0 of 36. The model mostly followed the rule from text alone. The gated agent lives on a
-local tau2-bench branch that has not been published.
+and disclosed none; gated 0 of 36. The model mostly followed the rule from text alone. The gated agent's code is in
+[tau2-bench-experiment/](tau2-bench-experiment/); it runs inside a clone of tau2-bench.
 
 ## Run it
 

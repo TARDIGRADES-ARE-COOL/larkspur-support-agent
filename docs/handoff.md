@@ -89,8 +89,8 @@ Details in `docs/tau-retail.md`; numbers in `results/tau-retail.json`.
 - **Spend:** 334 + 97 + 274 = 705 conversations over three jobs. Only the first job passed its cap.
 
 Left for Jo:
-1. **Push or PR.** The branch `gated-auth-agent` is local. Pushing it, or opening a PR to Sierra's repo, is Jo's
-   call.
+1. **Code published here (5 Dec 2026).** The gated agent, checker, tasks and tests are copied into
+   `tau2-bench-experiment/` in this repository. Opening a PR to Sierra's repo is still Jo's call.
 2. **Further runs need a new spend decision.** The open questions:
    - Is the gated customer-read rate truly lower than stock's?
    - Does the early 3-tool list cause the 20-task score gap?
