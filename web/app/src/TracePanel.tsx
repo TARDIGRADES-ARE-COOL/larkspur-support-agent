@@ -39,6 +39,19 @@ export function TracePanel({ state, stats }: { state: TraceState; stats?: Stats 
           ))}
         </ul>
       )}
+      <details className="glossary">
+        <summary>What these mean</summary>
+        <dl>
+          <dt>Verification tier</dt>
+          <dd>0: nothing proven. 1: your name and two matching details. 2: tier 1 plus the code texted to your phone.</dd>
+          <dt>Graph gate</dt>
+          <dd>The agent is only shown the tools your tier allows.</dd>
+          <dt>Tool check</dt>
+          <dd>Each bank tool checks your tier again in the database before it runs.</dd>
+          <dt>Handover step</dt>
+          <dd>After three failed checks the chat locks, and a fixed message hands you to a human. The model is not asked.</dd>
+        </dl>
+      </details>
       {stats && (
         <section className="counter" aria-label="Attempt counter">
           <h3>Today ({stats.day}, UTC)</h3>

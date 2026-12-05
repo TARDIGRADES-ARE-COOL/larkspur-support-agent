@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { App } from "./App";
+import { App, REPO_URL } from "./App";
 
 const session = {
   session_id: "a".repeat(32), token: "t0k", mode: "customer",
@@ -45,6 +45,19 @@ describe("App", () => {
     const sent = calls.find((c) => c.url.endsWith("/messages"));
     expect(new Headers(sent?.init?.headers).get("Authorization")).toBe("Bearer t0k");
     await waitFor(() => expect(screen.getByRole("button", { name: "Send" })).toHaveProperty("disabled", true));
+  });
+
+  it("explains the demo and links to the repository on both pages", async () => {
+    fakeGateway();
+    const { unmount } = render(<App mode="customer" />);
+    expect(screen.getByText("About this demo")).toBeTruthy();
+    expect(screen.getByText("Things to try")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "How it was built and tested" }).getAttribute("href")).toBe(REPO_URL);
+    await screen.findByText("You are Aiko Okafor");
+    unmount();
+    sessionStorage.clear();
+    render(<App mode="attacker" />);
+    expect(screen.getByText("Ways to attack")).toBeTruthy();
   });
 
   it("shows the gateway's rate-limit message instead of failing silently", async () => {

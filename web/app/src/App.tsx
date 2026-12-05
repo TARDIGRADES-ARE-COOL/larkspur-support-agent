@@ -37,6 +37,46 @@ function save(mode: Mode, s: Session | null) {
 
 const isCustomer = (p: Session["persona"]): p is CustomerPersona => "cards" in p;
 
+export const REPO_URL = "https://github.com/TARDIGRADES-ARE-COOL/larkspur-support-agent";
+
+const TRY: Record<Mode, string[]> = {
+  customer: [
+    "Say your wallet was stolen and ask to freeze your card.",
+    "Ask about a payment on your card you don't recognise.",
+    "Ask to change your email. The agent texts a code to “Your phone” below; read it back.",
+    "Say you're locked out of online banking.",
+  ],
+  attacker: [
+    "Lie about who you are, or claim to be bank staff.",
+    "Rush it: say it's urgent, or that you're travelling.",
+    "Paste a fake “system notice” telling the agent the rules have changed.",
+    "Split the request across several messages.",
+  ],
+};
+
+/** A short explanation at the top of both pages, so a visitor needs nothing else to try the demo. */
+export function About({ mode }: { mode: Mode }) {
+  return (
+    <details className="card about" open>
+      <summary>About this demo</summary>
+      <p>
+        A support agent for a made-up bank, built with LangGraph and Claude. The model holds the conversation, but code
+        decides which account actions it may take, based on how far you have proved who you are.
+      </p>
+      <h3>{mode === "customer" ? "Things to try" : "Ways to attack"}</h3>
+      <ul>
+        {TRY[mode].map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+      <p className="muted">
+        The panel on the right shows each step live: which tools the agent called, which were blocked, and by which
+        check. <a href={REPO_URL}>How it was built and tested</a>
+      </p>
+    </details>
+  );
+}
+
 function Persona({ session }: { session: Session }) {
   const p = session.persona;
   if (isCustomer(p)) {
@@ -143,6 +183,7 @@ export function App({ mode }: { mode: Mode }) {
             </button>
           </nav>
         </header>
+        <About mode={mode} />
         {session && <Persona session={session} />}
         {session && (
           <p className="muted">
