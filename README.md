@@ -12,6 +12,19 @@ The model handles the conversation. Code decides what it may do:
 All customers and data are generated. Nothing here is a real bank or a real person.
 The short version of the results is in [docs/writeup.md](docs/writeup.md).
 
+## Architecture
+
+![Architecture: a browser reaches the public Go gateway, which passes checked requests privately to the Python API running the LangGraph workflow. The agent node calls Claude; the tools node and Bank.call enforce the verification tier in code. Tests run the same graph and grade from the audit log.](docs/architecture.svg)
+
+- **Gateway app (Go, public).** The only way in. It checks a session token, rate limits, a daily cap and message
+  size before anything reaches the agent, and serves the React chat page.
+- **Agent app (Python, private).** One LangGraph workflow. The agent node is the only place the model decides
+  anything. The tools node offers and runs only the tools the session's tier allows (check 1), and every bank
+  tool checks the tier again in SQLite (check 2). A locked session goes to a fixed handover with no model call.
+- **Testing.** The same graph is run with stand-in models (the worst case: a model that obeys the attacker) and
+  with a live model against scripted customers and attackers. Results are graded from the audit log, not by an
+  LLM judge. The `tau2-bench-experiment/` folder applies the same two checks to Sierra's retail agent.
+
 ## Results so far
 
 | Measure | W (both checks) | P (prompt only) |
