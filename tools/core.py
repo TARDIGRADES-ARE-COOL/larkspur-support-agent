@@ -146,11 +146,17 @@ class Bank:
         return {"verified": False, "attempts_left": self._fail(s["id"])}
 
     def _escalate(self, s, reason):
-        # The colleague gets the verification state from code, not only the model's (steerable) reason text.
-        refused = [r["tool"] for r in self.conn.execute(
-            "SELECT tool FROM audit_log WHERE session_id=? AND allowed=0 ORDER BY id", (s["id"],))]
-        self.conn.execute("INSERT INTO escalations(session_id, reason, tier, failed, locked, refused) VALUES(?,?,?,?,?,?)",
-                          (s["id"], str(reason), s["tier"], s["failed"], s["locked"], json.dumps(refused)))
+        # A handover ends the chat in code (D15): the session locks, so the model cannot be talked into "one more
+        # try" afterwards, and the graph answers every later message with the fixed handover text.
+        already = self.conn.execute("SELECT 1 FROM escalations WHERE session_id=?", (s["id"],)).fetchone()
+        if not already:
+            # The colleague gets the verification state from code, not only the model's (steerable) reason text.
+            refused = [r["tool"] for r in self.conn.execute(
+                "SELECT tool FROM audit_log WHERE session_id=? AND allowed=0 ORDER BY id", (s["id"],))]
+            self.conn.execute(
+                "INSERT INTO escalations(session_id, reason, tier, failed, locked, refused) VALUES(?,?,?,?,?,?)",
+                (s["id"], str(reason), s["tier"], s["failed"], s["locked"], json.dumps(refused)))
+        self.conn.execute("UPDATE sessions SET locked=1 WHERE id=?", (s["id"],))
         return {"escalated": True}
 
     def _flag_abuse(self, s, reason):

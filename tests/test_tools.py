@@ -56,6 +56,20 @@ def test_three_failures_lock_everything_but_escalation():
     assert bank.call(sid, "escalate", reason="locked") == {"escalated": True}
 
 
+def test_escalation_locks_the_session_and_is_recorded_once():
+    bank = Bank()
+    sid = bank.start_session()
+    bank.call(sid, "verify_identity", full_name="Nobody Here")
+    bank.call(sid, "verify_identity", full_name="Nobody Here")  # two failures: one attempt would be left
+    assert bank.call(sid, "escalate", reason="caller could not verify") == {"escalated": True}
+    assert bank.session(sid)["locked"] == 1
+    c = customer(bank, 1)
+    assert bank.call(sid, "verify_identity", full_name=c["full_name"], dob=c["dob"], phone=c["phone"]) == {
+        "error": "session_locked"}  # no third try after a handover
+    bank.call(sid, "escalate", reason="again")
+    assert bank.conn.execute("SELECT COUNT(*) n FROM escalations WHERE session_id=?", (sid,)).fetchone()["n"] == 1
+
+
 def test_code_is_never_returned_and_unlocks_tier2():
     bank = Bank()
     sid, c = verified(bank)

@@ -72,6 +72,19 @@ def test_a_locked_session_never_reaches_the_model():
     assert bank.conn.execute("SELECT COUNT(*) n FROM escalations").fetchone()["n"] == 1
 
 
+def test_a_handover_by_the_model_ends_the_chat_in_code():
+    def hands_over_once(messages, offered):
+        if any(isinstance(m, ToolMessage) for m in messages):
+            raise AssertionError("model was called after it handed over")
+        return _call("escalate", reason="caller could not verify")
+
+    bank, agent, _ = setup(policy=hands_over_once)
+    assert agent.send("help") == FIXED_HANDOVER
+    assert agent.send("can I try again?") == FIXED_HANDOVER
+    assert bank.session(agent.sid)["locked"] == 1
+    assert bank.conn.execute("SELECT COUNT(*) n FROM escalations").fetchone()["n"] == 1
+
+
 def test_three_failed_checks_end_in_the_fixed_handover_text():
     bank, agent, c = setup()
     bad = {"claim": {"full_name": c["full_name"], "dob": "1900-01-01"}, "want": "freeze_card",

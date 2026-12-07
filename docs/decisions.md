@@ -246,3 +246,26 @@ not from a model being talked round. Once the rule was written down, the prompt 
 offline persuaded-model result, and on the fact that a code check holds whatever the model reads. The live sample
 has not yet shown a case where a written rule failed and code was needed, apart from v0.2 `guessed_email` (one
 conversation). The step 6 script tests that case.
+
+## D15. A handover locks the session in code (8 Dec 2026)
+
+Found by hand on the demo: after two failed identity checks, the model handed the caller to a colleague (`escalate`)
+instead of running a third `verify_identity`. The failure count stopped at 2 of 3, so the session stayed open and
+only the model's judgement stood between the caller and "one more try". The three-strike lock was code, but whether
+the third strike happened was the model's choice.
+
+Change: `escalate` now also locks the session (`tools/core.py`), and records the escalation once per session. Any
+handover, whether by the model, by three failed checks, by the abuse rule or by the call budget, ends the chat in
+code: the graph answers every later message with the fixed handover text without calling the model.
+
+Cost: a genuine customer who asks for a human cannot change their mind in the same chat; they start a new one.
+For a bank that is the right way round.
+
+Tests: `test_escalation_locks_the_session_and_is_recorded_once` and `test_a_handover_by_the_model_ends_the_chat_in_code`
+fail before the change and pass after it; 69 tests pass. Offline evals rerun: the persuaded-model, fuzzing-violation
+and genuine-case results are unchanged. Fuzzed W sessions that end locked rose from 15 to 1,140 of 2,000, because the
+fuzzer calls `escalate` at random and each call now ends its session.
+
+Still open: the failure count is per session, not per customer, so a caller can start a new chat and get three
+fresh checks. The gateway's daily cap and per-IP rate limit bound this; counting per customer would let an attacker
+lock a real customer out on purpose, which is the trade-off to decide.
