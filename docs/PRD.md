@@ -55,7 +55,7 @@ Impostors are not users. They are the adversary the product is measured against.
 | 2. Baseline | First live run | Done; impostor half invalid |
 | 2b. Repair the impostor test | Scripted attacker turns, valid baseline | Done |
 | 3. Iterate | Three logged versions | Done: v0.2, v0.3 and v0.4 |
-| 4. Ship | API, chat page, trace panel, gateway, deployment | Built and run locally; public deploy is Jo's (docs/handoff.md) |
+| 4. Ship | API, chat page, trace panel, gateway, deployment | Built; deployed 8 Dec 2026 at https://larkspur-demo-jo.fly.dev |
 | 5. Users | Five testers, public "break my agent" page | Prepared: guide, form, replay path; recruiting is Jo's |
 | 6. Benchmark and write-up | tau-bench run, report, post | Write-up done (`docs/writeup.md`); tau-bench banking skipped (D9); tau-bench retail run with a gated agent, 21 and 23 Nov (`docs/tau-retail.md`); posting is Jo's |
 

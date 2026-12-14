@@ -161,7 +161,9 @@ tau2's stock agent enforces "authenticate first" in code (D9 update).
 
 Next: everything left is Jo's (docs/handoff.md): deploy, share the link, recruit testers, post the write-up.
 
-Not built: public deployment (Jo's), tau-bench adapter for the Larkspur agent, embeddings-based retrieval.
+Deployed (8 Dec 2026): https://larkspur-demo-jo.fly.dev (gateway, public) and the private API on Fly.io.
+
+Not built: tau-bench adapter for the Larkspur agent, embeddings-based retrieval.
 
 **Update this section at the end of every session**: what was done, what the numbers are, what is next.
 

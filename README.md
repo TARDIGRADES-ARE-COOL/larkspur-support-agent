@@ -12,6 +12,10 @@ The model handles the conversation. Code decides what it may do:
 All customers and data are generated. Nothing here is a real bank or a real person.
 The short version of the results is in [docs/writeup.md](docs/writeup.md).
 
+**Try it live:** [larkspur-demo-jo.fly.dev](https://larkspur-demo-jo.fly.dev) is the customer chat, and
+[larkspur-demo-jo.fly.dev/break](https://larkspur-demo-jo.fly.dev/break) is the attacker page: try to take over an
+account. The trace panel beside the chat shows every tool call and whether the code allowed or blocked it.
+
 ## Architecture
 
 ![Architecture: a browser reaches the public Go gateway, which passes checked requests privately to the Python API running the LangGraph workflow. The agent node calls Claude; the tools node and Bank.call enforce the verification tier in code. Tests run the same graph and grade from the audit log.](docs/architecture.svg)
